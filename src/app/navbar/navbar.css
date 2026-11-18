@@ -1,0 +1,154 @@
+.navbar {
+  background-color: #ffffff;
+  padding: 15px 0;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+  width: 100%;
+}
+
+/* Logo */
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 27px;
+  font-weight: 800;
+  color: #24243e;
+  white-space: nowrap;
+}
+
+.navbar-brand span {
+  color: #7456e8;
+}
+
+.brand-icon {
+  width: 27px;
+  height: 27px;
+  margin-right: 9px;
+  fill: none;
+  stroke: #7456e8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+.navbar > .container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.navbar-collapse {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.navbar-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  list-style: none;
+  margin-bottom: 0;
+  padding: 0;
+}
+
+.nav-link {
+  color: #555;
+  font-weight: 500;
+  margin: 0 12px;
+  text-decoration: none;
+  transition: 0.3s;
+  white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #7456e8;
+}
+
+/* Buttons */
+.nav-buttons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.nav-buttons .btn {
+  padding: 9px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-block;
+  text-align: center;
+}
+
+.login-btn {
+  color: #7456e8;
+  border: 1px solid #7456e8;
+}
+
+.login-btn:hover {
+  background-color: #7456e8;
+  color: white;
+}
+
+.register-btn {
+  background-color: #7456e8;
+  color: white;
+  border: 1px solid #7456e8;
+}
+
+.register-btn:hover {
+  background-color: #5c40ca;
+  color: white;
+}
+
+/* Keep every navbar item in one row */
+@media (max-width: 991px) {
+  .navbar > .container {
+    max-width: 100%;
+    padding: 0 20px;
+  }
+
+  .navbar-collapse {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .navbar-nav {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+  }
+
+  .nav-link {
+    margin: 0 7px;
+  }
+
+  .nav-buttons {
+    padding-bottom: 0;
+  }
+
+  .nav-buttons .btn {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .navbar-brand {
+    font-size: 22px;
+  }
+
+  .brand-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .navbar-nav {
+    display: none;
+  }
+}
