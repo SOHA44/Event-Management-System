@@ -4,9 +4,10 @@ import { BrowserModule, provideClientHydration, withEventReplay } from '@angular
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
 import { Navbar } from './navbar/navbar';
+import { RegisterComponent } from './register/register';
 
 @NgModule({
-  declarations: [App, Navbar],
+  declarations: [App, Navbar, RegisterComponent],
   imports: [BrowserModule, AppRoutingModule],
   providers: [provideBrowserGlobalErrorListeners(), provideClientHydration(withEventReplay())],
   bootstrap: [App],
