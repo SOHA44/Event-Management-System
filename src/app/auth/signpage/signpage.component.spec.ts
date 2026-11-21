@@ -1,19 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 
-import { RegisterComponent } from './register';
+import { SignpageComponent } from './signpage.component';
 
-describe('RegisterComponent', () => {
-  let component: RegisterComponent;
-  let fixture: ComponentFixture<RegisterComponent>;
+describe('Signpage', () => {
+  let component: SignpageComponent;
+  let fixture: ComponentFixture<SignpageComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterModule.forRoot([])],
-      declarations: [RegisterComponent],
+      imports: [RouterModule.forRoot([]), SignpageComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RegisterComponent);
+    fixture = TestBed.createComponent(SignpageComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -1,8 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { SignpageComponent } from './signpage/signpage';
+import { SignpageComponent } from './auth/signpage/signpage.component';
 import { HomeRoute } from './home-route';
-import { RegisterComponent } from './register/register';
+import { RegisterComponent } from './auth/register/register.component';
 
 const routes: Routes = [
   { path: '', component: HomeRoute, pathMatch: 'full' },
