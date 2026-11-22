@@ -14,6 +14,7 @@ import { EventFormComponent } from './organizer/event-form/event-form.component'
 import { CampaignsComponent } from './organizer/campaigns/campaigns.component';
 import { CommunityComponent } from './community/community.component';
 import { ProfileComponent } from './profile/profile.component';
+import { HomeComponent } from './events/home/home.component';
 
 @NgModule({
   declarations: [
@@ -29,6 +30,7 @@ import { ProfileComponent } from './profile/profile.component';
     CommunityComponent,
     ProfileComponent,
     SignpageComponent,
+    HomeComponent,
   ],
   imports: [BrowserModule, AppRoutingModule],
   providers: [provideBrowserGlobalErrorListeners(), provideClientHydration(withEventReplay())],
