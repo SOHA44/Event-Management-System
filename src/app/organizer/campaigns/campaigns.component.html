@@ -1,1 +1,72 @@
-<p>campaigns works!</p>
+<p-toast />
+
+<section class="page">
+  <header class="page-header">
+    <h1>Email campaigns</h1>
+    <p>Reach attendees who are interested in a category and promote your next event.</p>
+  </header>
+
+  <div class="layout">
+    <form class="card" [formGroup]="campaignForm" (ngSubmit)="onSend()">
+      <h2>New campaign</h2>
+
+      <div class="field">
+        <label for="category">Audience category</label>
+        <p-select
+          inputId="category"
+          formControlName="category"
+          [options]="categories"
+          placeholder="Choose a category"
+        />
+      </div>
+
+      <div class="field">
+        <label for="subject">Subject</label>
+        <input pInputText id="subject" formControlName="subject" placeholder="e.g. Early-bird tickets are live" />
+        <small class="problem" *ngIf="campaignForm.get('subject')?.touched && campaignForm.get('subject')?.invalid">
+          Subject must be at least 3 characters.
+        </small>
+      </div>
+
+      <div class="field">
+        <label for="body">Message</label>
+        <textarea pTextarea id="body" formControlName="body" rows="6" placeholder="Write your email..."></textarea>
+        <small class="problem" *ngIf="campaignForm.get('body')?.touched && campaignForm.get('body')?.invalid">
+          Message must be at least 10 characters.
+        </small>
+      </div>
+
+      <p-button type="submit" label="Send campaign" [disabled]="!campaignForm.valid" [loading]="sending" />
+    </form>
+
+    <div class="card">
+      <h2>Sent campaigns <span class="count">{{ campaigns.length }}</span></h2>
+
+      <p-table [value]="campaigns">
+        <ng-template #header>
+          <tr>
+            <th>Category</th>
+            <th>Subject</th>
+            <th>Sent</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-campaign>
+          <tr>
+            <td><p-tag [value]="campaign.category" /></td>
+            <td>{{ campaign.subject }}</td>
+            <td>{{ campaign.sentAt | date: 'MMM d, h:mm a' }}</td>
+            <td>
+              <p-button label="Delete" severity="danger" [text]="true" size="small" (onClick)="onDelete(campaign)" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4" class="empty">No campaigns sent yet.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</section>

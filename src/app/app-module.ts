@@ -1,5 +1,6 @@
-import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { NgModule, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule, provideClientHydration, withEventReplay } from '@angular/platform-browser';
+
 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -75,6 +76,7 @@ import { CardModule } from 'primeng/card';
   providers: [
     provideBrowserGlobalErrorListeners(), 
     provideClientHydration(withEventReplay()),
+    provideZoneChangeDetection({ eventCoalescing: true }),
     MessageService,
     providePrimeNG({
       theme: {
