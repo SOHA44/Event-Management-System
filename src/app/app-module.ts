@@ -19,6 +19,25 @@ import { CommunityComponent } from './community/community.component';
 import { ProfileComponent } from './profile/profile.component';
 import { HomeComponent } from './events/home/home.component';
 
+
+// PrimeNG imports
+import { providePrimeNG, } from 'primeng/config';
+import { MessageService } from 'primeng/api';
+import { EventifyPreset } from './primeng.theme';
+
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { PasswordModule } from 'primeng/password';
+import { TextareaModule } from 'primeng/textarea';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule } from 'primeng/datepicker';
+import { RatingModule } from 'primeng/rating';
+import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { ToastModule } from 'primeng/toast';
+import { TagModule } from 'primeng/tag';
+import { CardModule } from 'primeng/card';
+
 @NgModule({
   declarations: [
     App,
@@ -35,8 +54,38 @@ import { HomeComponent } from './events/home/home.component';
     SignpageComponent,
     HomeComponent,
   ],
-  imports: [BrowserModule, AppRoutingModule, FormsModule, ReactiveFormsModule, HttpClientModule],
-  providers: [provideBrowserGlobalErrorListeners(), provideClientHydration(withEventReplay())],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    FormsModule, 
+    ReactiveFormsModule, 
+    HttpClientModule, 
+    ButtonModule, 
+    InputTextModule, 
+    PasswordModule, 
+    TextareaModule, 
+    SelectModule, 
+    DatePickerModule, 
+    RatingModule, 
+    TableModule, 
+    DialogModule, 
+    ToastModule, 
+    TagModule, 
+    CardModule],
+  providers: [
+    provideBrowserGlobalErrorListeners(), 
+    provideClientHydration(withEventReplay()),
+    MessageService,
+    providePrimeNG({
+      theme: {
+        preset: EventifyPreset,
+        options: {
+          // never match: keeps the site light even if the visitor's OS is in dark mode
+          darkModeSelector: '.app-dark',
+        },
+      },
+    }),
+  ],
   bootstrap: [App],
 })
 export class AppModule {}
