@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-root',
@@ -9,6 +10,5 @@ import { Router } from '@angular/router';
 })
 export class App {
   protected readonly title = signal('Eventify');
-
-  constructor(protected readonly router: Router) {}
+  constructor(protected readonly router: Router) { }
 }

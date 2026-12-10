@@ -5,6 +5,7 @@ import { Campaign } from '../../Interface/campaign';
 import { categories } from '../../core/categories';
 import { CampaignService } from '../../core/services/campaign.service';
 
+
 @Component({
   selector: 'app-campaigns',
   standalone: false,
