@@ -1,1 +1,134 @@
-<p>event-list works!</p>
+<section class="events-page">
+
+    <!-- Heading -->
+    <div class="events-heading">
+        <div>
+            <span class="section-label">FIND YOUR NEXT EXPERIENCE</span>
+            <h1>Discover Events</h1>
+            <p>Explore exciting events and find something amazing to do.</p>
+        </div>
+
+        <span class="events-count">
+            {{ filteredEvents.length }} Events
+        </span>
+    </div>
+
+    <div class="browse-section">
+
+        <div class="browse-heading">
+            <div>
+                <h2>Browse Events</h2>
+                <p>Find the perfect event for you.</p>
+            </div>
+        </div>
+
+        <div class="events-toolbar">
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+
+                <input type="text" placeholder="Search events by name" [(ngModel)]="searchname">
+            </div>
+
+            <div class="filter-box">
+                <i class="bi bi-grid"></i>
+                <select [value]="selectedCategory" [(ngModel)]="selectedCategory">
+                    <option value="">All Categories</option>
+
+                    @for (category of categories; track category) {
+                    <option [value]="category">{{ category }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-box">
+                <i class="bi bi-calendar-event"></i>
+
+                <input type="date" [value]="selectedDate" [(ngModel)]="selectedDate">
+            </div>
+
+            <div class="filter-box">
+                <i class="bi bi-geo-alt"></i>
+                <input type="text" placeholder="Location" [(ngModel)]="selectedLocation">
+            </div>
+
+
+            <button class="clear-filters" (click)="clearFilters()" type="button">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Clear
+            </button>
+
+        </div>
+    </div>
+
+    <div class="event-grid">
+
+        @for (event of filteredEvents; track event.id) {
+
+        <article class="event-card" [routerLink]="['/events', event.id]">
+
+            <div class="event-image">
+
+                <img [src]="event.imageUrl" [alt]="event.name">
+
+                <span class="event-category">
+                    {{ event.category }}
+                </span>
+
+                <button class="save-button" aria-label="Save event">
+                    <i class="bi bi-heart"></i>
+                </button>
+
+            </div>
+
+            <div class="event-body">
+
+                <div class="event-date">
+                    <strong>{{ event.date.toDate() | date:'dd' }}</strong>
+                    <span>{{ event.date.toDate() | date:'MMM' | uppercase }}</span>
+                </div>
+
+                <div class="event-info">
+
+                    <h3>{{ event.name }}</h3>
+
+                    <p>
+                        <i class="bi bi-clock"></i>
+                        {{ event.date.toDate() | date:'EEEE, h:mm a' }}
+                    </p>
+
+                    <p>
+                        <i class="bi bi-geo-alt"></i>
+                        {{ event.location }}
+                    </p>
+
+                    <div class="event-footer">
+
+                        <strong>From {{ event.price }} EGP</strong>
+
+                        <div class="mini-attendees">
+
+
+                            <small>{{ event.availableTickets }} left</small>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </article>
+
+        } @empty {
+
+        <div class="empty-events">
+            <i class="bi bi-calendar-x"></i>
+            <h3>No events found</h3>
+            <p>Try changing your search or filters to find more events.</p>
+        </div>
+
+        }
+
+    </div>
+
+</section>

@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
-import { EventService } from '../../../services/event.service';
-import { Event } from '../../models/events.model';
+import { Component } from '@angular/core';    
+import { EventService } from '../../core/services/event.service';
+import { NewEvent } from '../../model/Event';
 
 @Component({
   selector: 'app-event-form',
@@ -10,18 +10,17 @@ import { Event } from '../../models/events.model';
 })
 export class EventFormComponent {
 
-  event: Event = {
+  event: NewEvent = {
     organizerId: '',
     title: '',
     description: '',
-    category: '',
     date: '',
     time: '',
     location: '',
-    ticketType: 'General Admission',
-    ticketPrice: 0,
     imageUrl: '',
-    createdAt: new Date()
+    ticketPrice: 0,
+    category: '',
+    ticketType: 'General Admission',
   };
 
   constructor(private eventService: EventService) {}
@@ -35,7 +34,8 @@ export class EventFormComponent {
       },
       error: (error: unknown) => {
         console.error('Error creating event:', error);
-        alert('Something went wrong!');
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        alert(`Could not create event: ${message}`);
       }
     });
 
@@ -47,14 +47,13 @@ export class EventFormComponent {
       organizerId: '',
       title: '',
       description: '',
-      category: '',
       date: '',
       time: '',
       location: '',
-      ticketType: 'General Admission',
-      ticketPrice: 0,
       imageUrl: '',
-      createdAt: new Date()
+      ticketPrice: 0,
+      category: '',
+      ticketType: 'General Admission',
     };
 
   }
