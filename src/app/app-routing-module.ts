@@ -22,7 +22,7 @@ const routes: Routes = [
   { path: 'events/:id', component: EventDetailsComponent },
   { path: 'my-events', component: MyEventsComponent },
   { path: 'organizer', component: DashboardComponent },
-  { path: 'organizer/new', component: EventFormComponent },
+  { path: 'organizer/newevent', component: EventFormComponent },
   { path: 'organizer/edit/:id', component: EventFormComponent },
   { path: 'organizer/campaigns', component: CampaignsComponent },
   { path: 'community', component: CommunityComponent },

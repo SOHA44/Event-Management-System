@@ -1,0 +1,88 @@
+.event-container {
+  min-height: 100vh;
+  background: #f7f6ff;
+  padding: 40px 7%;
+  color: #24324a;
+}
+
+.page-header {
+  margin-bottom: 30px;
+}
+
+.page-header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.page-header p {
+  color: #777;
+}
+
+.form-card {
+  background: white;
+  padding: 35px;
+  border-radius: 15px;
+  max-width: 950px;
+  margin: auto;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+}
+
+.form-card h3 {
+  color: #7559d9;
+  margin: 25px 0 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #7559d9;
+}
+
+.form-row {
+  display: flex;
+  gap: 25px;
+}
+
+button {
+  background: #7559d9;
+  color: white;
+  border: none;
+  padding: 14px 30px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media(max-width: 700px) {
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
