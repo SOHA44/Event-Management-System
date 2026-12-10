@@ -20,7 +20,7 @@
         <input
           type="text"
           name="title"
-          [(ngModel)]="event.title"
+          [(ngModel)]="event.name"
           placeholder="Enter event title"
           required>
       </div>
@@ -41,8 +41,7 @@
           type="url"
           name="imageUrl"
           [(ngModel)]="event.imageUrl"
-          placeholder="https://example.com/event-image.jpg"
-          required>
+          placeholder="https://example.com/event-image.jpg">
       </div>
 
       <div class="form-row">
@@ -55,6 +54,11 @@
             <option value="Business">Business</option>
             <option value="Sports">Sports</option>
             <option value="Education">Education</option>
+            <option value="Art">Art</option>
+            <option value="Health & Wellness">Health & Wellness</option>
+            <option value="Food & Drink">Food & Drink</option>
+            <option value="Fashion">Fashion</option>
+            <option value="Travel">Travel</option>
           </select>
         </div>
 
@@ -74,7 +78,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>Date</label>
-          <input type="date" name="date" [(ngModel)]="event.date" required>
+          <input type="date" name="date" [(ngModel)]="eventDateInput" required>
         </div>
 
         <div class="form-group">
@@ -99,7 +103,7 @@
           <input
             type="number"
             name="ticketPrice"
-            [(ngModel)]="event.ticketPrice"
+            [(ngModel)]="event.price"
             min="0"
             required>
         </div>
@@ -109,6 +113,10 @@
         {{ saving ? 'Saving...' : 'Save Changes' }}
       </button>
       <button type="button" (click)="goToDashboard()">Cancel</button>
+      <p *ngIf="eventForm.invalid" class="form-error" role="status">
+        Complete all required fields before saving.
+      </p>
+      <p *ngIf="saveError" class="form-error" role="alert">{{ saveError }}</p>
     </form>
   </div>
 </div>

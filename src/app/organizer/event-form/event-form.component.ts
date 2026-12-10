@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
+import { Timestamp } from '@angular/fire/firestore';
 import { EventService } from '../../core/services/event.service';
-import { NewEvent } from '../../model/Event';
+import { Event } from '../../model/Event';
 
 @Component({
   selector: 'app-event-form',
@@ -10,24 +11,21 @@ import { NewEvent } from '../../model/Event';
 })
 export class EventFormComponent {
 
-  event: NewEvent = {
-    organizerId: '',
-    title: '',
-    description: '',
-    date: '',
-    time: '',
-    location: '',
-    imageUrl: '',
-    ticketPrice: 0,
-    category: '',
-    ticketType: 'General Admission',
-  };
+  eventDateInput = '';
+  event = this.createEmptyEvent();
 
   saving = false;
 
   constructor(private eventService: EventService) {}
 
   createEvent(): void {
+    const date = new Date(`${this.eventDateInput}T${this.event.time}`);
+    if (Number.isNaN(date.getTime())) {
+      alert('Please enter a valid event date and time.');
+      return;
+    }
+
+    this.event.date = Timestamp.fromDate(date);
     this.saving = true;
     this.eventService.createEvent(this.event).subscribe({
       next: () => {
@@ -45,17 +43,25 @@ export class EventFormComponent {
   }
 
   private resetForm(): void {
-    this.event = {
-      organizerId: '',
-      title: '',
-      description: '',
-      date: '',
-      time: '',
-      location: '',
-      imageUrl: '',
-      ticketPrice: 0,
-      category: '',
-      ticketType: 'General Admission',
-    };
+    this.eventDateInput = '';
+    this.event = this.createEmptyEvent();
+  }
+
+  private createEmptyEvent(): Event {
+    return new Event(
+      '',
+      '',
+      '',
+      '',
+      Timestamp.fromDate(new Date()),
+      '',
+      '',
+      '',
+      0,
+      0,
+      '',
+      'General Admission',
+      'Pending'
+    );
   }
 }

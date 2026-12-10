@@ -80,6 +80,11 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.form-error {
+  color: #b42318;
+  margin-top: 12px;
+}
+
 @media(max-width: 700px) {
   .form-row {
     flex-direction: column;

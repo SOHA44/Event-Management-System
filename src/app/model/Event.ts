@@ -1,19 +1,6 @@
 import { Timestamp } from '@angular/fire/firestore';
 
-export interface NewEvent {
-    organizerId: string;
-    title: string;
-    description: string;
-    date: string;
-    time: string;
-    location: string;
-    imageUrl: string;
-    ticketPrice: number;
-    category: string;
-    ticketType: string;
-}
-
-export class Events {
+export class Event {
     constructor(
         public id: string,
         public organizerId: string,
@@ -30,3 +17,5 @@ export class Events {
         public status: string,
     ) { }
 }
+
+export type Events = Event;

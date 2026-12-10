@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { EventService } from '../../core/services/event.service';
-import { Events } from '../../model/Event';
+import { Event } from '../../model/Event';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,7 +15,7 @@ import { Events } from '../../model/Event';
 export class DashboardComponent  implements OnInit, OnDestroy {
 
   organizerName = 'Soha';
-  events: Events[] = [];
+  events: Event[] = [];
 
   totalEvents = 0;
   upcomingEvents = 0;
@@ -134,7 +134,7 @@ export class DashboardComponent  implements OnInit, OnDestroy {
   }
 
   // Get event status
-  getEventStatus(event: Events): string {
+  getEventStatus(event: Event): string {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
