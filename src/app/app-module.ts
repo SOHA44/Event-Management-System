@@ -18,6 +18,7 @@ import { EventDetailsComponent } from './events/event-details/event-details.comp
 import { MyEventsComponent } from './attendee/my-events/my-events.component';
 import { DashboardComponent } from './organizer/dashboard/dashboard.component';
 import { EventFormComponent } from './organizer/event-form/event-form.component';
+import { EditEventsComponent } from './organizer/event-form/edit-events.component';
 import { CampaignsComponent } from './organizer/campaigns/campaigns.component';
 import { CommunityComponent } from './community/community.component';
 import { ProfileComponent } from './profile/profile.component';
@@ -53,6 +54,7 @@ import { getFirestore, provideFirestore } from '@angular/fire/firestore';
     MyEventsComponent,
     DashboardComponent,
     EventFormComponent,
+    EditEventsComponent,
     CampaignsComponent,
     CommunityComponent,
     ProfileComponent,

@@ -10,6 +10,7 @@ import { EventDetailsComponent } from './events/event-details/event-details.comp
 import { MyEventsComponent } from './attendee/my-events/my-events.component';
 import { DashboardComponent } from './organizer/dashboard/dashboard.component';
 import { EventFormComponent } from './organizer/event-form/event-form.component';
+import { EditEventsComponent } from './organizer/event-form/edit-events.component';
 import { CampaignsComponent } from './organizer/campaigns/campaigns.component';
 import { CommunityComponent } from './community/community.component';
 import { ProfileComponent } from './profile/profile.component';
@@ -23,7 +24,7 @@ const routes: Routes = [
   { path: 'my-events', component: MyEventsComponent },
   { path: 'organizer', component: DashboardComponent },
   { path: 'organizer/newevent', component: EventFormComponent },
-  { path: 'organizer/edit/:id', component: EventFormComponent },
+  { path: 'organizer/edit/:id', component: EditEventsComponent },
   { path: 'organizer/campaigns', component: CampaignsComponent },
   { path: 'community', component: CommunityComponent },
   { path: 'profile', component: ProfileComponent },

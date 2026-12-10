@@ -135,10 +135,8 @@
 
       <button
         type="submit"
-        [disabled]="eventForm.invalid">
-
-        Create Event
-
+        [disabled]="eventForm.invalid || saving">
+        {{ saving ? 'Saving...' : 'Create Event' }}
       </button>
 
     </form>

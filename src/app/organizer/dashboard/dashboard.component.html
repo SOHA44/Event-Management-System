@@ -1,1 +1,288 @@
-<p>dashboard works!</p>
+<div class="dashboard-container">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+      <h2>Eventify<span>.</span></h2>
+    </div>
+
+    <p class="menu-title">MENU</p>
+
+    <nav>
+
+      <a class="nav-link active">
+        <span>▦</span>
+        Dashboard
+      </a>
+
+      <a class="nav-link">
+        <span>▣</span>
+        My Events
+      </a>
+
+      <a class="nav-link" (click)="createNewEvent()">
+        <span>＋</span>
+        Create Event
+      </a>
+
+      <a class="nav-link">
+        <span>⚙</span>
+        Settings
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="profile">
+        <div class="avatar">
+          {{ organizerName.charAt(0).toUpperCase() }}
+        </div>
+
+        <div>
+          <h4>{{ organizerName }}</h4>
+          <p>Organizer</p>
+        </div>
+      </div>
+
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+
+  <main class="main-content">
+
+    <!-- HEADER -->
+
+    <header class="top-header">
+
+      <div>
+        <h1>Dashboard</h1>
+        <p>Manage your events and track their performance.</p>
+      </div>
+
+      <button class="create-btn" (click)="createNewEvent()">
+        + Create Event
+      </button>
+
+    </header>
+
+
+    <!-- WELCOME -->
+
+    <section class="welcome-section">
+
+      <div>
+        <h2>Welcome back, {{ organizerName }}! 👋</h2>
+
+        <p>
+          Here's what's happening with your events today.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats-container">
+
+      <div class="stat-card">
+
+        <div class="stat-icon purple">▦</div>
+
+        <div>
+          <p>Total Events</p>
+          <h2>{{ totalEvents }}</h2>
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon blue">◷</div>
+
+        <div>
+          <p>Upcoming Events</p>
+          <h2>{{ upcomingEvents }}</h2>
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon green">♙</div>
+
+        <div>
+          <p>Tickets Sold</p>
+          <h2>{{ ticketsSold }}</h2>
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon orange">$</div>
+
+        <div>
+          <p>Total Revenue</p>
+          <h2>{{ totalRevenue }} EGP</h2>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- MY EVENTS -->
+
+    <section class="events-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>My Events</h2>
+          <p>Manage all your created events.</p>
+        </div>
+
+        <button class="view-btn" (click)="createNewEvent()">
+          + Add Event
+        </button>
+
+      </div>
+
+
+      <!-- LOADING -->
+
+      <div class="loading" *ngIf="loading">
+        Loading your events...
+      </div>
+
+
+      <!-- ERROR -->
+
+      <div class="empty-state" *ngIf="!loading && errorMessage">
+        {{ errorMessage }}
+      </div>
+
+
+      <!-- EMPTY STATE -->
+
+      <div class="empty-state"
+           *ngIf="!loading && !errorMessage && events.length === 0">
+
+        <div class="empty-icon">▦</div>
+
+        <h3>No events yet</h3>
+
+        <p>
+          You haven't created any events. Start by creating your first event!
+        </p>
+
+        <button class="create-btn" (click)="createNewEvent()">
+          Create Your First Event
+        </button>
+
+      </div>
+
+
+      <!-- EVENTS TABLE -->
+
+      <div class="table-wrapper"
+           *ngIf="!loading && !errorMessage && events.length > 0">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>EVENT</th>
+              <th>CATEGORY</th>
+              <th>DATE</th>
+              <th>LOCATION</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            <tr *ngFor="let event of events">
+
+              <td>
+
+                <div class="event-info">
+
+                  <img
+                    *ngIf="event.imageUrl"
+                    [src]="event.imageUrl"
+                    alt="Event image">
+
+                  <div class="image-placeholder"
+                       *ngIf="!event.imageUrl">
+                    E
+                  </div>
+
+                  <span>{{ event.name }}</span>
+
+                </div>
+
+              </td>
+
+              <td>{{ event.category }}</td>
+
+              <td>{{ event.date.toDate() | date:'mediumDate' }}</td>
+
+              <td>{{ event.location }}</td>
+
+              <td>
+
+                <span class="status"
+                      [class.completed]="getEventStatus(event) === 'Completed'">
+
+                  {{ getEventStatus(event) }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <div class="actions">
+
+                  <button
+                    class="edit-btn"
+                    (click)="editEvent(event.id!)">
+                    Edit
+                  </button>
+
+                  <button
+                    class="delete-btn"
+                    (click)="deleteEvent(event.id!)">
+                    Delete
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

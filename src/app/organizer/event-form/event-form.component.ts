@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';    
+import { Component } from '@angular/core';
 import { EventService } from '../../core/services/event.service';
 import { NewEvent } from '../../model/Event';
 
@@ -23,26 +23,28 @@ export class EventFormComponent {
     ticketType: 'General Admission',
   };
 
+  saving = false;
+
   constructor(private eventService: EventService) {}
 
-  createEvent() {
-
+  createEvent(): void {
+    this.saving = true;
     this.eventService.createEvent(this.event).subscribe({
       next: () => {
+        this.saving = false;
         alert('Event created successfully!');
         this.resetForm();
       },
       error: (error: unknown) => {
+        this.saving = false;
         console.error('Error creating event:', error);
         const message = error instanceof Error ? error.message : 'Unknown error';
         alert(`Could not create event: ${message}`);
       }
     });
-
   }
 
-  resetForm() {
-
+  private resetForm(): void {
     this.event = {
       organizerId: '',
       title: '',
@@ -55,7 +57,5 @@ export class EventFormComponent {
       category: '',
       ticketType: 'General Admission',
     };
-
   }
-
 }

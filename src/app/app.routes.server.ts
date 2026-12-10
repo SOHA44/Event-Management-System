@@ -7,7 +7,11 @@ export const serverRoutes: ServerRoute[] = [
   },
   {
     path: 'organizer/edit/:id',
-    renderMode: RenderMode.Server
+    renderMode: RenderMode.Client
+  },
+  {
+    path: 'organizer',
+    renderMode: RenderMode.Client
   },
   {
     path: '',
