@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { Campaign } from '../../Interface/campaign';
 import { categories } from '../../core/categories';
 import { CampaignService } from '../../core/services/campaign.service';
-
 
 @Component({
   selector: 'app-campaigns',
@@ -12,11 +12,12 @@ import { CampaignService } from '../../core/services/campaign.service';
   templateUrl: './campaigns.component.html',
   styleUrl: './campaigns.component.css',
 })
-export class CampaignsComponent implements OnInit {
+export class CampaignsComponent implements OnInit, OnDestroy {
   campaignForm: FormGroup;
   categories: string[] = categories;
   campaigns: Campaign[] = [];
   sending: boolean = false;
+  private subscription?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -31,14 +32,14 @@ export class CampaignsComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadCampaigns();
+    this.subscription = this.campaignService.getCampaigns().subscribe((value) => {
+      // newest first
+      this.campaigns = [...value].sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+    });
   }
 
-  loadCampaigns() {
-    this.campaignService.getCampaigns().subscribe((value) => {
-      
-      this.campaigns = value.sort((a, b) => b.sentAt.localeCompare(a.sentAt));
-    });
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
   }
 
   onSend() {
@@ -54,7 +55,6 @@ export class CampaignsComponent implements OnInit {
       next: () => {
         this.sending = false;
         this.campaignForm.reset();
-        this.loadCampaigns();
         this.messageService.add({
           severity: 'success',
           summary: 'Campaign sent',
@@ -73,8 +73,6 @@ export class CampaignsComponent implements OnInit {
   }
 
   onDelete(campaign: Campaign) {
-    this.campaignService.deleteCampaign(campaign.id!).subscribe(() => {
-      this.loadCampaigns();
-    });
+    this.campaignService.deleteCampaign(campaign.id!).subscribe();
   }
 }
