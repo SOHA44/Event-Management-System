@@ -1,1 +1,179 @@
-<p>community works!</p>
+<p-toast />
+
+<section class="page">
+  <header class="page-header">
+    <h1>Community</h1>
+    <p>Join discussions and connect with other attendees and organizers.</p>
+  </header>
+
+  <div class="tabs">
+    <button
+      type="button"
+      class="tab"
+      [ngClass]="{ active: activeTab === 'discussions' }"
+      (click)="activeTab = 'discussions'"
+    >
+      Discussions
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [ngClass]="{ active: activeTab === 'people' }"
+      (click)="activeTab = 'people'"
+    >
+      People
+    </button>
+  </div>
+
+  <!-- Discussions -->
+  <div *ngIf="activeTab === 'discussions'">
+    <div class="chips">
+      <button
+        type="button"
+        class="chip"
+        *ngFor="let topic of topics"
+        [ngClass]="{ active: topic === selectedTopic }"
+        (click)="selectTopic(topic)"
+      >
+        {{ topic }}
+      </button>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <h2>{{ selectedTopic }} <span class="count">{{ messages.length }}</span></h2>
+
+        <p class="empty" *ngIf="messages.length === 0">No messages yet. Start the conversation!</p>
+
+        <ul class="messages">
+          <li class="message" *ngFor="let message of messages">
+            <span class="avatar">{{ message.userName.charAt(0) | uppercase }}</span>
+            <div class="bubble">
+              <p class="meta">
+                <strong>{{ message.userName }}</strong>
+                <span>{{ message.sentAt | date: 'MMM d, h:mm a' }}</span>
+              </p>
+              <p class="text">{{ message.text }}</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <ng-container *ngIf="currentUser; else loginPrompt">
+          <h2>Post in {{ selectedTopic }}</h2>
+
+          <form [formGroup]="messageForm" (ngSubmit)="onPost()">
+            <p class="posting-as">Posting as <strong>{{ currentUser.fullName }}</strong></p>
+
+            <div class="field">
+              <label for="text">Message</label>
+              <textarea
+                pTextarea
+                id="text"
+                formControlName="text"
+                rows="5"
+                placeholder="Share something..."
+              ></textarea>
+              <small class="hint">{{ messageForm.value.text?.length || 0 }}/280</small>
+              <small class="problem" *ngIf="messageForm.get('text')?.errors?.['maxlength']">
+                Message is too long.
+              </small>
+            </div>
+
+            <p-button
+              type="submit"
+              label="Post message"
+              [disabled]="!messageForm.valid"
+              [loading]="posting"
+            />
+          </form>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- People -->
+  <div *ngIf="activeTab === 'people'">
+    <div class="card" *ngIf="!currentUser; else peopleList">
+      <ng-container *ngTemplateOutlet="loginPrompt"></ng-container>
+    </div>
+
+    <ng-template #peopleList>
+      <div class="filters">
+        <input
+          pInputText
+          class="search"
+          [(ngModel)]="searchText"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search by name"
+        />
+        <div class="chips">
+          <button
+            type="button"
+            class="chip"
+            *ngFor="let role of roles"
+            [ngClass]="{ active: role === roleFilter }"
+            (click)="roleFilter = role; applyFilters()"
+          >
+            {{ role }}
+          </button>
+        </div>
+      </div>
+
+      <p class="empty" *ngIf="filteredPeople.length === 0">No one found.</p>
+
+      <div class="people">
+        <div class="card person" *ngFor="let person of filteredPeople">
+          <div class="person-top">
+            <img
+              class="avatar-img"
+              *ngIf="person.photoURL; else initial"
+              [src]="person.photoURL"
+              alt=""
+            />
+            <ng-template #initial>
+              <span class="avatar">{{ person.fullName.charAt(0) | uppercase }}</span>
+            </ng-template>
+
+            <div class="person-info">
+              <strong>{{ person.fullName }}</strong>
+              <div class="tags">
+                <p-tag
+                  [value]="person.role"
+                  [severity]="person.role === 'Organizer' ? 'info' : 'secondary'"
+                />
+                <p-tag *ngIf="connectedIds.includes(person.uid)" value="Connected" severity="success" />
+              </div>
+            </div>
+          </div>
+
+          <p-button
+            *ngIf="!connectedIds.includes(person.uid)"
+            label="Connect"
+            size="small"
+            [loading]="connectingId === person.uid"
+            (onClick)="onConnect(person)"
+          />
+          <p-button
+            *ngIf="connectedIds.includes(person.uid)"
+            label="Disconnect"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            (onClick)="onDisconnect(person)"
+          />
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<!-- shown when nobody is logged in -->
+<ng-template #loginPrompt>
+  <div class="login-prompt">
+    <h2>Join the community</h2>
+    <p>Log in to post messages and connect with people.</p>
+    <a routerLink="/signpage" class="login-link">Log in</a>
+  </div>
+</ng-template>

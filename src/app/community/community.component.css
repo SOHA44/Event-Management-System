@@ -1,0 +1,287 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px 56px;
+}
+
+.page-header h1 {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 800;
+  color: #24243e;
+}
+
+.page-header p {
+  margin: 0 0 20px;
+  color: #6b7280;
+}
+
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e8e5f5;
+}
+
+.tab {
+  padding: 10px 2px;
+  font: inherit;
+  font-weight: 600;
+  color: #6b7280;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: #7456e8;
+  border-bottom-color: #7456e8;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.chip {
+  padding: 7px 16px;
+  font: inherit;
+  font-size: 14px;
+  color: #24243e;
+  background: #fff;
+  border: 1px solid #e8e5f5;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  background: #efebfd;
+}
+
+.chip.active {
+  color: #fff;
+  background: #7456e8;
+  border-color: #7456e8;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e8e5f5;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(116, 86, 232, 0.07);
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #24243e;
+}
+
+.count {
+  padding: 1px 10px;
+  font-size: 13px;
+  color: #7456e8;
+  background: #efebfd;
+  border-radius: 999px;
+}
+
+.empty {
+  padding: 28px 8px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 460px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.message {
+  display: flex;
+  gap: 12px;
+}
+
+.avatar,
+.avatar-img {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #7456e8;
+  background: #efebfd;
+}
+
+.avatar-img {
+  object-fit: cover;
+}
+
+.bubble {
+  flex: 1;
+  padding: 10px 14px;
+  background: #f8f7fd;
+  border-radius: 4px 14px 14px 14px;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.meta strong {
+  color: #24243e;
+}
+
+.text {
+  margin: 0;
+  color: #24243e;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.posting-as {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #24243e;
+}
+
+textarea[pTextarea] {
+  width: 100%;
+}
+
+.hint {
+  align-self: flex-end;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.problem {
+  color: #d62828;
+  font-size: 12px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.filters .chips {
+  margin-bottom: 0;
+}
+
+.search {
+  width: 260px;
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+}
+
+.person-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.login-prompt {
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.login-prompt h2 {
+  justify-content: center;
+}
+
+.login-prompt p {
+  margin: 0 0 16px;
+  color: #6b7280;
+}
+
+.login-link {
+  display: inline-block;
+  padding: 9px 24px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: #7456e8;
+  border-radius: 8px;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .search {
+    width: 100%;
+  }
+}
