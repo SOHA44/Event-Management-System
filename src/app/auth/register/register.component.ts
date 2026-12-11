@@ -24,7 +24,8 @@ export class RegisterComponent {
 
   loading = false;
   errorMessage = '';
-
+  showPassword = false;
+  showConfirmPassword = false;
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
