@@ -276,6 +276,15 @@ textarea[pTextarea] {
   border-radius: 8px;
 }
 
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  color: #7456e8;
+  font-weight: 600;
+  background: #efebfd;
+  border-radius: 10px;
+}
+
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: 1fr;

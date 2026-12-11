@@ -100,6 +100,10 @@
     </div>
 
     <ng-template #peopleList>
+      <p class="notice" *ngIf="incomingIds.length > 0">
+        {{ incomingIds.length }} {{ incomingIds.length === 1 ? 'person has' : 'people have' }} connected with you
+      </p>
+
       <div class="filters">
         <input
           pInputText
@@ -144,6 +148,7 @@
                   [severity]="person.role === 'Organizer' ? 'info' : 'secondary'"
                 />
                 <p-tag *ngIf="connectedIds.includes(person.uid)" value="Connected" severity="success" />
+                <p-tag *ngIf="incomingIds.includes(person.uid)" value="Connected with you" severity="warn" />
               </div>
             </div>
           </div>

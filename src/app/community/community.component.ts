@@ -34,6 +34,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   filteredPeople: User[] = [];
   connections: Connection[] = [];
   connectedIds: string[] = [];
+  incomingIds: string[] = [];
   searchText: string = '';
   roles: string[] = ['All', 'Organizer', 'Attendee'];
   roleFilter: string = 'All';
@@ -43,6 +44,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   private messagesSubscription?: Subscription;
   private peopleSubscription?: Subscription;
   private connectionsSubscription?: Subscription;
+  private incomingSubscription?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -71,6 +73,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
         this.currentUser = null;
         this.connections = [];
         this.connectedIds = [];
+        this.incomingIds = [];
+        this.incomingSubscription?.unsubscribe();
         this.connectionsSubscription?.unsubscribe();
         this.applyFilters();
         return;
@@ -89,6 +93,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.messagesSubscription?.unsubscribe();
     this.peopleSubscription?.unsubscribe();
     this.connectionsSubscription?.unsubscribe();
+    this.incomingSubscription?.unsubscribe();
   }
 
   // ######################## discussions ##########################
@@ -143,6 +148,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
 
   loadConnections() {
     this.connectionsSubscription?.unsubscribe();
+    this.incomingSubscription?.unsubscribe();
 
     if (!this.currentUser) {
       return;
@@ -154,18 +160,31 @@ export class CommunityComponent implements OnInit, OnDestroy {
         this.connections = value;
         this.connectedIds = value.map((c) => c.toId);
       });
+
+    // people who connected with me
+    this.incomingSubscription = this.connectionService
+      .getIncomingConnections(this.currentUser.uid)
+      .subscribe((value) => {
+        this.incomingIds = value.map((c) => c.fromId);
+        this.applyFilters();
+      });
   }
 
 
   applyFilters() {
     const search = this.searchText.trim().toLowerCase();
 
-    this.filteredPeople = this.people.filter(
-      (p) =>
-        p.uid !== this.currentUser?.uid &&
-        (this.roleFilter === 'All' || p.role === this.roleFilter) &&
-        (p.fullName || '').toLowerCase().includes(search)
-    );
+    this.filteredPeople = this.people
+      .filter(
+        (p) =>
+          p.uid !== this.currentUser?.uid &&
+          (this.roleFilter === 'All' || p.role === this.roleFilter) &&
+          (p.fullName || '').toLowerCase().includes(search)
+      )
+      .sort(
+        (a, b) =>
+          Number(this.incomingIds.includes(b.uid)) - Number(this.incomingIds.includes(a.uid))
+      );
   }
 
   onConnect(person: User) {

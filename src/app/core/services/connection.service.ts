@@ -28,12 +28,21 @@ export class ConnectionService {
     });
   }
 
-  
+
   getConnections(userId: string): Observable<Connection[]> {
     return runInInjectionContext(this.injector, () => {
       const connectionsCollection = collection(this.firestore, 'Connections');
       const myConnections = query(connectionsCollection, where('fromId', '==', userId));
       return collectionData(myConnections, { idField: 'id' }) as Observable<Connection[]>;
+    });
+  }
+
+
+  getIncomingConnections(userId: string): Observable<Connection[]> {
+    return runInInjectionContext(this.injector, () => {
+      const connectionsCollection = collection(this.firestore, 'Connections');
+      const incoming = query(connectionsCollection, where('toId', '==', userId));
+      return collectionData(incoming, { idField: 'id' }) as Observable<Connection[]>;
     });
   }
 
