@@ -1,130 +1,216 @@
+
 <div class="register-page">
-  <div class="register-container">
 
-    <!-- Left Side -->
-    <div class="register-info">
+  <!-- Left Side: Image & Branding -->
+  <section class="register-visual">
 
-      <div class="brand">
-        <i class="bi bi-calendar-event"></i>
-        Event<span>ify</span>
-      </div>
+    <div class="visual-overlay"></div>
 
-      <div class="info-content">
+    <div class="visual-content">
+
+      <a class="brand" routerLink="/">
+        <span class="brand-icon">
+          <i class="bi bi-calendar-event"></i>
+        </span>
+        <span>Eventify</span>
+      </a>
+
+      <div class="welcome-content">
+        <span class="welcome-label">YOUR EVENTS. YOUR COMMUNITY.</span>
+
         <h1>Join Eventify!</h1>
 
         <p>
-          Create your account and start exploring exciting events.
-          Discover new experiences and connect with people who share
-          your interests.
+          Discover amazing events, connect with people,
+          and create unforgettable experiences.
+          Your next great experience starts here.
         </p>
 
-        <div class="info-icon">
-          <i class="bi bi-people"></i>
+        <div class="visual-feature">
+          <i class="bi bi-people-fill"></i>
+          <span>Be part of a community that celebrates together.</span>
         </div>
       </div>
 
-      <p class="copyright">
+      <div class="visual-footer">
         © 2026 Eventify. All rights reserved.
-      </p>
+      </div>
 
     </div>
+  </section>
 
-    <!-- Right Side -->
-    <div class="register-form">
 
-      <h2>Create Account</h2>
-      <p class="subtitle">Fill in your details to get started.</p>
+  <!-- Right Side: Registration Form -->
+  <section class="register-form-section">
 
-      <form>
+    <div class="form-container">
+
+      <div class="form-heading">
+        <span class="mobile-brand">EVENTIFY</span>
+        <h2>Create Account</h2>
+        <p>Fill in your details to get started.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
 
         <!-- Full Name -->
         <div class="form-group">
-          <label for="name">Full Name</label>
+          <label for="fullName">Full Name</label>
           <input
+            id="fullName"
             type="text"
-            id="name"
+            formControlName="fullName"
             placeholder="Enter your full name"
-            required
-          >
+            autocomplete="name"
+          />
+
+          <small class="error-message"
+            *ngIf="registerForm.get('fullName')?.touched &&
+            registerForm.get('fullName')?.hasError('required')">
+            Full name is required.
+          </small>
+
+          <small class="error-message"
+            *ngIf="registerForm.get('fullName')?.touched &&
+            registerForm.get('fullName')?.hasError('minlength')">
+            Name must contain at least 3 characters.
+          </small>
         </div>
 
         <!-- Email -->
         <div class="form-group">
           <label for="email">Email Address</label>
           <input
-            type="email"
             id="email"
-            placeholder="Enter your email"
-            required
-          >
+            type="email"
+            formControlName="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+          />
+
+          <small class="error-message"
+            *ngIf="registerForm.get('email')?.touched &&
+            registerForm.get('email')?.hasError('required')">
+            Email is required.
+          </small>
+
+          <small class="error-message"
+            *ngIf="registerForm.get('email')?.touched &&
+            registerForm.get('email')?.hasError('email')">
+            Please enter a valid email address.
+          </small>
         </div>
 
         <!-- Phone -->
         <div class="form-group">
           <label for="phone">Phone Number</label>
           <input
-            type="tel"
             id="phone"
+            type="tel"
+            formControlName="phone"
             placeholder="Enter your phone number"
-            required
-          >
+            autocomplete="tel"
+          />
+
+          <small class="error-message"
+            *ngIf="registerForm.get('phone')?.touched &&
+            registerForm.get('phone')?.invalid">
+            Please enter a valid phone number.
+          </small>
+        </div>
+
+        <!-- Account Type -->
+        <div class="form-group">
+          <label for="role">Account Type</label>
+          <select id="role" formControlName="role">
+            <option value="Attendee">Attendee</option>
+            <option value="Organizer">Organizer</option>
+          </select>
         </div>
 
         <!-- Password -->
         <div class="form-group">
           <label for="password">Password</label>
           <input
-            type="password"
             id="password"
+            type="password"
+            formControlName="password"
             placeholder="Create a password"
-            required
-            minlength="8"
-          >
+            autocomplete="new-password"
+          />
+
+          <small class="hint">At least 8 characters.</small>
+
+          <small class="error-message"
+            *ngIf="registerForm.get('password')?.touched &&
+            registerForm.get('password')?.hasError('required')">
+            Password is required.
+          </small>
+
+          <small class="error-message"
+            *ngIf="registerForm.get('password')?.touched &&
+            registerForm.get('password')?.hasError('minlength')">
+            Password must be at least 8 characters.
+          </small>
         </div>
 
         <!-- Confirm Password -->
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
           <input
-            type="password"
             id="confirmPassword"
-            placeholder="Confirm your password"
-            required
-            minlength="8"
-          >
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+          />
+
+          <small class="error-message"
+            *ngIf="registerForm.get('confirmPassword')?.touched &&
+            registerForm.hasError('passwordMismatch')">
+            Passwords do not match.
+          </small>
         </div>
 
         <!-- Terms -->
-        <div class="terms">
-          <label>
-            <input type="checkbox" required>
-            I agree to the
-            <a routerLink="/terms">Terms & Conditions</a>
+        <div class="terms-group">
+          <input
+            id="terms"
+            type="checkbox"
+            formControlName="terms"
+          />
+          <label for="terms">
+            I agree to the Terms of Service and Privacy Policy.
           </label>
         </div>
 
+        <small class="error-message"
+          *ngIf="registerForm.get('terms')?.touched &&
+          registerForm.get('terms')?.hasError('required')">
+          You must accept the terms to continue.
+        </small>
+
+        <!-- Server Error -->
+        <div class="server-error" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
         <!-- Submit -->
-        <button type="submit" class="register-btn">
-          Create Account
+        <button
+          type="submit"
+          class="register-button"
+          [disabled]="loading">
+          {{ loading ? 'Creating Account...' : 'Create Account' }}
         </button>
 
       </form>
 
-      <div class="divider">
-        <span>OR</span>
+      <div class="login-link">
+        Already have an account?
+        <a routerLink="/signpage">Sign In</a>
       </div>
 
-      <button type="button" class="google-btn">
-        <i class="bi bi-google"></i>
-        Sign Up with Google
-      </button>
-
-      <p class="signin-text">
-        Already have an account?
-        <a routerLink="/login">Sign In</a>
-      </p>
-
     </div>
+  </section>
 
-  </div>
 </div>
