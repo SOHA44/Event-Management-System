@@ -8,6 +8,7 @@ import { BrowserModule, provideClientHydration, withEventReplay } from '@angular
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
 
+
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
@@ -43,6 +44,7 @@ import { TagModule } from 'primeng/tag';
 import { CardModule } from 'primeng/card';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
+import { getAuth, provideAuth } from '@angular/fire/auth';
 
 @NgModule({
   declarations: [
@@ -106,6 +108,7 @@ import { getFirestore, provideFirestore } from '@angular/fire/firestore';
       }),
     ),
     provideFirestore(() => getFirestore()),
+    provideAuth(() => getAuth()),
   ],
   bootstrap: [App],
 })
