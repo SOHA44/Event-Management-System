@@ -55,10 +55,10 @@ async onLogin(): Promise<void> {
 
     // Sign in using Firebase Authentication
     const credential = await this.authService.login(
-      formValue.email!,
-      formValue.password!
-    );
-
+  formValue.email!,
+  formValue.password!,
+  formValue.rememberMe!
+);
     // Check if the user has a profile in Firestore
     const userProfile = await this.userService.getUserProfile(
       credential.user.uid

@@ -7,6 +7,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  setPersistence,
   User as FirebaseUser
 } from '@angular/fire/auth';
 
@@ -34,13 +37,20 @@ export class AuthService {
   }
 
   // 2. Login an existing user
-  login(email: string, password: string) {
+  login(email: string, password: string, rememberMe: boolean) {
+
+  const persistence = rememberMe
+    ? browserLocalPersistence
+    : browserSessionPersistence;
+
+  return setPersistence(this.auth, persistence).then(() => {
     return signInWithEmailAndPassword(
       this.auth,
       email,
       password
     );
-  }
+  });
+}
 
   // 3. Logout the current user
   logout() {
