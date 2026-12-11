@@ -1,1 +1,120 @@
-<p>event-details works!</p>
+
+<div class="page-wrapper">
+
+  <div class="event-card">
+
+    <div *ngIf="loading" class="message">
+      Loading event details...
+    </div>
+
+    <div *ngIf="errorMessage" class="message error">
+      {{ errorMessage }}
+    </div>
+
+    <ng-container *ngIf="event as currentEvent">
+
+      <!-- Event Image -->
+      <div class="event-cover" [class.no-image]="!currentEvent.imageUrl">
+        <img
+          *ngIf="currentEvent.imageUrl"
+          [src]="currentEvent.imageUrl"
+          [alt]="currentEvent.name"
+        />
+
+        <span class="category-badge">
+          {{ currentEvent.category }}
+        </span>
+      </div>
+
+      <!-- Event Information -->
+      <div class="event-content">
+
+        <p class="section-label">EVENT DETAILS</p>
+
+        <h1>{{ currentEvent.name }}</h1>
+
+        <p class="description">
+          {{ currentEvent.description }}
+        </p>
+
+        <div class="details-grid">
+
+          <div class="detail-item">
+            <span class="detail-icon">📅</span>
+            <div>
+              <span class="detail-label">Date</span>
+              <p>
+                {{ currentEvent.date.toDate() | date:'MMM d, y' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">🕒</span>
+            <div>
+              <span class="detail-label">Time</span>
+              <p>{{ currentEvent.time || 'Not specified' }}</p>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">📍</span>
+            <div>
+              <span class="detail-label">Location</span>
+              <p>{{ currentEvent.location }}</p>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">🎟️</span>
+            <div>
+              <span class="detail-label">Ticket Type</span>
+              <p>{{ currentEvent.ticketType || 'General Admission' }}</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Booking Section -->
+        <div class="booking-section">
+
+          <div class="booking-info">
+            <span class="detail-label">Price per ticket</span>
+            <h2>{{ currentEvent.price }} <small>EGP</small></h2>
+            <p class="available">
+              {{ currentEvent.availableTickets }} tickets available
+            </p>
+          </div>
+
+          <div class="booking-controls">
+
+            <label for="quantity">Number of tickets</label>
+
+            <input
+              id="quantity"
+              type="number"
+              [(ngModel)]="quantity"
+              min="1"
+              [max]="currentEvent.availableTickets"
+              [disabled]="currentEvent.availableTickets <= 0"
+            />
+
+            <div class="total-price">
+              <span>Total Price</span>
+              <strong>{{ totalPrice }} EGP</strong>
+            </div>
+
+            <p *ngIf="currentEvent.availableTickets <= 0" class="error">
+              Sorry, no tickets are available.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+    </ng-container>
+
+  </div>
+
+</div>
