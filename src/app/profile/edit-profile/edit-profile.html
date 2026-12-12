@@ -1,0 +1,126 @@
+
+<div class="edit-profile-page">
+
+  <main class="edit-profile-main">
+
+    <!-- Page Header -->
+    <header class="page-header">
+      <div>
+        <span class="header-label">ACCOUNT SETTINGS</span>
+        <h1>Edit Profile</h1>
+        <p>Update your personal information.</p>
+      </div>
+
+      <div class="header-icon">
+        <i class="bi bi-person-gear"></i>
+      </div>
+    </header>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <i class="bi bi-arrow-repeat"></i>
+      <p>Loading your information...</p>
+    </div>
+
+    <!-- Form -->
+    <section class="edit-card" *ngIf="!loading && userProfile">
+
+      <div class="card-heading">
+        <h2>Personal Information</h2>
+        <p>Make changes to your account details below.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <div class="input-wrapper">
+          <i class="bi bi-person"></i>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            [(ngModel)]="fullName"
+            placeholder="Enter your full name">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <div class="input-wrapper disabled-input">
+          <i class="bi bi-envelope"></i>
+          <input
+            type="email"
+            id="email"
+            [value]="userProfile.email"
+            disabled>
+        </div>
+        <small>Email address cannot be changed here.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <div class="input-wrapper">
+          <i class="bi bi-telephone"></i>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            [(ngModel)]="phone"
+            placeholder="Enter your phone number">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="role">Account Role</label>
+        <div class="input-wrapper disabled-input">
+          <i class="bi bi-shield-check"></i>
+          <input
+            type="text"
+            id="role"
+            [value]="userProfile.role"
+            disabled>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="message error-message" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-circle"></i>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Success -->
+      <div class="message success-message" *ngIf="successMessage">
+        <i class="bi bi-check-circle"></i>
+        {{ successMessage }}
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="onCancel()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="save-button"
+          [disabled]="saving"
+          (click)="onSave()">
+
+          <i class="bi bi-check2"></i>
+          {{ saving ? 'Saving...' : 'Save Changes' }}
+
+        </button>
+      </div>
+
+    </section>
+
+    <div class="profile-error" *ngIf="!loading && errorMessage && !userProfile">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+  </main>
+
+</div>
