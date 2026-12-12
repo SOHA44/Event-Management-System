@@ -25,15 +25,61 @@
     <!-- Form -->
     <section class="edit-card" *ngIf="!loading && userProfile">
 
+      <!-- Profile Photo -->
+      <div class="profile-photo-section">
+
+        <div class="profile-photo-wrapper">
+
+          <!-- Selected Photo Preview or Current Photo -->
+          <img
+            *ngIf="previewUrl || userProfile.photoURL"
+            [src]="previewUrl || userProfile.photoURL"
+            alt="Profile Photo"
+            class="profile-photo">
+
+          <!-- Default Avatar -->
+          <div
+            class="profile-photo-placeholder"
+            *ngIf="!previewUrl && !userProfile.photoURL">
+            <i class="bi bi-person-fill"></i>
+          </div>
+
+        </div>
+
+        <div class="photo-info">
+          <h3>Profile Photo</h3>
+          <p>Choose a photo to personalize your account.</p>
+
+          <label for="profilePhoto" class="upload-photo-button">
+            <i class="bi bi-camera"></i>
+            Choose Photo
+          </label>
+
+          <input
+            type="file"
+            id="profilePhoto"
+            accept="image/png, image/jpeg, image/webp"
+            (change)="onFileSelected($event)"
+            hidden>
+
+          <small>JPG, PNG or WEBP. Maximum size: 2 MB.</small>
+        </div>
+
+      </div>
+
+      <!-- Card Heading -->
       <div class="card-heading">
         <h2>Personal Information</h2>
         <p>Make changes to your account details below.</p>
       </div>
 
+      <!-- Full Name -->
       <div class="form-group">
         <label for="fullName">Full Name</label>
+
         <div class="input-wrapper">
           <i class="bi bi-person"></i>
+
           <input
             type="text"
             id="fullName"
@@ -43,23 +89,30 @@
         </div>
       </div>
 
+      <!-- Email -->
       <div class="form-group">
         <label for="email">Email Address</label>
+
         <div class="input-wrapper disabled-input">
           <i class="bi bi-envelope"></i>
+
           <input
             type="email"
             id="email"
             [value]="userProfile.email"
             disabled>
         </div>
+
         <small>Email address cannot be changed here.</small>
       </div>
 
+      <!-- Phone -->
       <div class="form-group">
         <label for="phone">Phone Number</label>
+
         <div class="input-wrapper">
           <i class="bi bi-telephone"></i>
+
           <input
             type="tel"
             id="phone"
@@ -69,10 +122,13 @@
         </div>
       </div>
 
+      <!-- Role -->
       <div class="form-group">
         <label for="role">Account Role</label>
+
         <div class="input-wrapper disabled-input">
           <i class="bi bi-shield-check"></i>
+
           <input
             type="text"
             id="role"
@@ -95,6 +151,7 @@
 
       <!-- Actions -->
       <div class="form-actions">
+
         <button
           type="button"
           class="cancel-button"
@@ -112,10 +169,12 @@
           {{ saving ? 'Saving...' : 'Save Changes' }}
 
         </button>
+
       </div>
 
     </section>
 
+    <!-- Profile Error -->
     <div class="profile-error" *ngIf="!loading && errorMessage && !userProfile">
       <i class="bi bi-exclamation-circle"></i>
       {{ errorMessage }}

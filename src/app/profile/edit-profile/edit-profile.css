@@ -75,6 +75,97 @@
   box-shadow: 0 10px 35px rgba(77, 45, 119, .06);
 }
 
+/* Profile Photo */
+.profile-photo-section {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #eee8f4;
+}
+
+.profile-photo-wrapper {
+  width: 115px;
+  height: 115px;
+  min-width: 115px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #eee5fa;
+  border-radius: 50%;
+  background: #f3edfc;
+  box-shadow: 0 4px 15px rgba(77, 45, 119, .08);
+}
+
+.profile-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7950b5;
+  background: #f3edfc;
+}
+
+.profile-photo-placeholder i {
+  font-size: 55px;
+}
+
+.photo-info h3 {
+  margin: 0 0 7px;
+  color: #4e3b67;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.photo-info p {
+  margin: 0 0 13px;
+  color: #9286a2;
+  font-size: 12px;
+}
+
+.upload-photo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid #e4d8f2;
+  border-radius: 8px;
+  background: #f7f2fc;
+  color: #7950b5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.upload-photo-button:hover {
+  background: #eee5fa;
+  border-color: #7950b5;
+  transform: translateY(-1px);
+}
+
+.upload-photo-button i {
+  font-size: 15px;
+}
+
+.photo-info small {
+  display: block;
+  margin-top: 9px;
+  color: #a094b0;
+  font-size: 10px;
+}
+
+/* Card Heading */
 .card-heading {
   padding-bottom: 24px;
   margin-bottom: 25px;
@@ -285,6 +376,22 @@
 
   .edit-card {
     padding: 22px 17px;
+  }
+
+  .profile-photo-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .profile-photo-wrapper {
+    width: 100px;
+    height: 100px;
+    min-width: 100px;
+  }
+
+  .profile-photo-placeholder i {
+    font-size: 45px;
   }
 
   .form-actions {

@@ -37,7 +37,7 @@ export class CampaignService {
     );
   }
 
-  
+
   deleteCampaign(id: string): Observable<null> {
     return this.http.delete<null>(this.url + '/' + id + '.json');
   }
