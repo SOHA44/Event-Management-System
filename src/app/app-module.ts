@@ -44,7 +44,8 @@ import { CardModule } from 'primeng/card';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { getAuth, provideAuth } from '@angular/fire/auth';
-import { EditProfileComponent } from './profile/edit-profile/edit-profile';@NgModule({
+import { EditProfileComponent } from './profile/edit-profile/edit-profile';
+import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password';@NgModule({
   declarations: [
     App,
     NavbarComponent,
@@ -61,6 +62,7 @@ import { EditProfileComponent } from './profile/edit-profile/edit-profile';@NgMo
     SignpageComponent,
     HomeComponent,
     EditProfileComponent,
+    ForgotPasswordComponent,
   ],
   imports: [
     BrowserModule,

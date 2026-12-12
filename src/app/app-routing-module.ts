@@ -15,6 +15,7 @@ import { CampaignsComponent } from './organizer/campaigns/campaigns.component';
 import { CommunityComponent } from './community/community.component';
 import { ProfileComponent } from './profile/profile.component';
 import { EditProfileComponent } from './profile/edit-profile/edit-profile';
+import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password';
 
 const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
@@ -30,6 +31,7 @@ const routes: Routes = [
   { path: 'community', component: CommunityComponent },
   { path: 'profile', component: ProfileComponent },
   {path: 'profile/edit', component: EditProfileComponent},
+  {path: 'forgot-password', component: ForgotPasswordComponent},
   { path: '**', redirectTo: '' }
 ];
 
