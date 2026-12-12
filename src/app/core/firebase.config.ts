@@ -1,1 +1,0 @@
-export const baseURL = 'https://eventify-db-f573b-default-rtdb.firebaseio.com';
