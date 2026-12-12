@@ -73,18 +73,18 @@ export class TicketService {
 
         const totalPrice = price * quantity;
 
-        const booking: Ticket = {
-          eventId: eventId,
-          attendeeId: attendeeId,
-          attendeeName: attendeeName,
-          eventName: eventData['name'],
-          ticketType: eventData['ticketType'],
-          quantity: quantity,
-          price: price,
-          totalPrice: totalPrice,
-          bookingDate: Timestamp.now(),
-          status: 'confirmed'
-        };
+const booking: Ticket = {
+  eventId: eventId,
+  attendeeId: attendeeId,
+  attendeeName: attendeeName,
+  eventName: eventData['name'],
+  ticketType: eventData['ticketType'] || 'General Admission',
+  quantity: quantity,
+  price: price,
+  totalPrice: totalPrice,
+  bookingDate: Timestamp.now(),
+  status: 'confirmed'
+};
        transaction.set(bookingRef, booking);
 
         transaction.update(eventRef, {

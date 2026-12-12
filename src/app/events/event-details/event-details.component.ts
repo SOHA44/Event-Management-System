@@ -1,9 +1,12 @@
 
 import { Component, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 
 import { EventService } from '../../core/services/event.service';
+import { AuthService } from '../../core/services/auth.service';
+import { TicketService } from '../../core/services/ticket.service';
+
 import { Events } from '../../model/Event';
 
 @Component({
@@ -15,21 +18,30 @@ import { Events } from '../../model/Event';
 export class EventDetailsComponent implements OnDestroy {
 
   event: Events | null = null;
-    loading: boolean = false;
+
+  loading = true;
+  bookingLoading = false;
+
   errorMessage = '';
+  successMessage = '';
 
   quantity = 1;
 
+  private eventId = '';
   private subscription?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
-    private eventService: EventService
+    private eventService: EventService,
+    private authService: AuthService,
+    private ticketService: TicketService
   ) {
 
     const eventId = this.route.snapshot.paramMap.get('id');
 
     if (eventId) {
+      this.eventId = eventId;
+
       this.subscription = this.eventService.getEvent(eventId).subscribe({
         next: (event) => {
           this.event = event ?? null;
@@ -52,6 +64,68 @@ export class EventDetailsComponent implements OnDestroy {
 
   get totalPrice(): number {
     return this.event ? this.event.price * this.quantity : 0;
+  }
+
+  async bookTickets(): Promise<void> {
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    if (!this.event) {
+      this.errorMessage = 'Event not found.';
+      return;
+    }
+
+    if (
+      !Number.isInteger(this.quantity) ||
+      this.quantity <= 0 ||
+      this.quantity > this.event.availableTickets
+    ) {
+      this.errorMessage = 'Please enter a valid ticket quantity.';
+      return;
+    }
+
+    this.bookingLoading = true;
+
+    try {
+
+      const currentUser = await firstValueFrom(
+        this.authService.currentUser$
+      );
+
+      if (!currentUser) {
+        this.errorMessage = 'Please login first to book tickets.';
+        return;
+      }
+
+      const attendeeName =
+        currentUser.displayName || currentUser.email || '';
+      const bookingId = await this.ticketService.createBooking(
+        this.eventId,
+        currentUser.uid,
+        attendeeName,
+        this.quantity
+      );
+
+      // this.event.availableTickets -= this.quantity;
+
+      this.successMessage =
+        `Booking successful! Your booking ID is ${bookingId}`;
+        
+      this.quantity = 1;
+      window.scrollTo({
+  top: 0,
+  behavior: 'smooth'
+});
+
+    } catch (error: any) {
+
+      this.errorMessage =
+        error.message || 'Booking failed. Please try again.';
+
+    } finally {
+      this.bookingLoading = false;
+    }
   }
 
   ngOnDestroy(): void {
