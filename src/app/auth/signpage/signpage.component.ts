@@ -69,8 +69,15 @@ async onLogin(): Promise<void> {
       return;
     }
 
-    // Navigate to profile page
-    await this.router.navigate(['/profile']);
+    // Navigate based on user role
+    if (userProfile.role === 'Organizer') {
+      await this.router.navigate(['/organizer']);
+    } else if (userProfile.role === 'Attendee') {
+      await this.router.navigate(['/events']);
+    } else {
+      this.errorMessage = 'Invalid user role.';
+      return;
+    }
 
   } catch (error: any) {
 
