@@ -152,3 +152,45 @@
     display: none;
   }
 }
+/* Account Dropdown */
+.account-menu {
+  position: relative;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 170px;
+  padding: 7px;
+  background: #ffffff;
+  border: 1px solid #eee8fc;
+  border-radius: 8px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+  z-index: 1050;
+}
+
+.account-dropdown .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #555;
+  text-decoration: none;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.account-dropdown .dropdown-item:hover {
+  background-color: #f3edfc;
+  color: #7456e8;
+}
+
+.account-dropdown .logout-item {
+  color: #dc3545;
+}

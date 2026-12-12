@@ -27,10 +27,42 @@
         </li>
       </ul>
 
-      <div class="nav-buttons">
-        <a routerLink="/signpage" class="btn login-btn" >Login</a>
-        <a routerLink="/register" class="btn register-btn">Get Started</a>
+        <!-- Guest User -->
+    <div class="nav-buttons" *ngIf="(currentUser$ | async) === null">
+      <a routerLink="/signpage" class="btn login-btn">Login</a>
+      <a routerLink="/register" class="btn register-btn">Get Started</a>
+    </div>
+
+    <!-- Logged-in User -->
+    <div class="nav-buttons" *ngIf="currentUser$ | async">
+      <div class="account-menu">
+        <button
+          type="button"
+          class="btn login-btn"
+          (click)="toggleAccountMenu()">
+          My Account
+          <i class="bi bi-chevron-down"></i>
+        </button>
+
+        <div class="account-dropdown" *ngIf="accountMenuOpen">
+          <a
+            routerLink="/profile"
+            class="dropdown-item"
+            (click)="toggleAccountMenu()">
+            <i class="bi bi-person-circle"></i>
+            My Profile
+          </a>
+
+          <button
+            type="button"
+            class="dropdown-item logout-item"
+            (click)="onLogout()">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+          </button>
+        </div>
       </div>
+    </div>
     </div>
   </div>
 </nav>

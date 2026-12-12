@@ -1,1 +1,126 @@
-<p>profile works!</p>
+
+<div class="profile-page">
+
+  <!-- Main Content -->
+  <main class="profile-main">
+
+    <header class="profile-header">
+      <div>
+        <span class="header-label">ACCOUNT SETTINGS</span>
+        <h1>My Profile</h1>
+        <p>Manage your personal information and account details.</p>
+      </div>
+
+      <div class="header-icon">
+        <i class="bi bi-person-circle"></i>
+      </div>
+    </header>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <i class="bi bi-arrow-repeat"></i>
+      <p>Loading your profile...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="profile-error" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Profile Content -->
+    <ng-container *ngIf="!loading && userProfile">
+
+      <section class="profile-card">
+
+        <div class="profile-card-header">
+          <div class="avatar">
+            <img
+              *ngIf="userProfile.photoURL"
+              [src]="userProfile.photoURL"
+              alt="Profile picture">
+
+            <i
+              *ngIf="!userProfile.photoURL"
+              class="bi bi-person-fill">
+            </i>
+          </div>
+
+          <div class="user-heading">
+            <h2>{{ userProfile.fullName }}</h2>
+            <span class="role-badge">
+              {{ userProfile.role }}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <h3>Personal Information</h3>
+
+        <div class="info-grid">
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="bi bi-person"></i>
+            </div>
+            <div>
+              <span>Full Name</span>
+              <p>{{ userProfile.fullName }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="bi bi-envelope"></i>
+            </div>
+            <div>
+              <span>Email Address</span>
+              <p>{{ userProfile.email }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="bi bi-telephone"></i>
+            </div>
+            <div>
+              <span>Phone Number</span>
+              <p>{{ userProfile.phone }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+              <span>Account Role</span>
+              <p>{{ userProfile.role }}</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card-footer">
+          <div>
+            <i class="bi bi-info-circle"></i>
+            Your account information is stored securely.
+          </div>
+
+          <button
+            type="button"
+            class="edit-button"
+            routerLink="/profile/edit">
+            <i class="bi bi-pencil-square"></i>
+            Edit Profile
+          </button>
+        </div>
+
+      </section>
+
+    </ng-container>
+
+  </main>
+
+</div>
