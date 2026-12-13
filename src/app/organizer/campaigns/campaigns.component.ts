@@ -27,6 +27,13 @@ export class CampaignsComponent implements OnInit, OnDestroy {
   campaigns: Campaign[] = [];
   sending: boolean = false;
 
+  totalCampaigns: number = 0;
+  totalTarget: number = 0;
+  totalSent: number = 0;
+  totalFailed: number = 0;
+  deliveryRate: number = 0;
+  categoryStats: { category: string; campaigns: number; sent: number; share: number }[] = [];
+
   private authSubscription?: Subscription;
   private eventsSubscription?: Subscription;
   private recipientsSubscription?: Subscription;
@@ -110,7 +117,34 @@ export class CampaignsComponent implements OnInit, OnDestroy {
       .subscribe((value) => {
         // newest first
         this.campaigns = [...value].sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+        this.calculateStats();
       });
+  }
+
+  calculateStats() {
+    this.totalCampaigns = this.campaigns.length;
+    this.totalTarget = this.campaigns.reduce((sum, c) => sum + c.targetCount, 0);
+    this.totalSent = this.campaigns.reduce((sum, c) => sum + c.sentCount, 0);
+    this.totalFailed = this.campaigns.reduce((sum, c) => sum + c.failedCount, 0);
+    this.deliveryRate =
+      this.totalTarget > 0 ? Math.round((this.totalSent / this.totalTarget) * 100) : 0;
+
+    const grouped: { [category: string]: { campaigns: number; sent: number } } = {};
+
+    for (const campaign of this.campaigns) {
+      if (!grouped[campaign.category]) {
+        grouped[campaign.category] = { campaigns: 0, sent: 0 };
+      }
+      grouped[campaign.category].campaigns += 1;
+      grouped[campaign.category].sent += campaign.sentCount;
+    }
+
+    this.categoryStats = Object.keys(grouped).map((category) => ({
+      category: category,
+      campaigns: grouped[category].campaigns,
+      sent: grouped[category].sent,
+      share: this.totalSent > 0 ? Math.round((grouped[category].sent / this.totalSent) * 100) : 0,
+    }));
   }
 
   // choosing an event fills its category

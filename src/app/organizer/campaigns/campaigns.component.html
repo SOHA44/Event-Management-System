@@ -14,6 +14,40 @@
     <a *ngIf="!currentUser" routerLink="/signpage" class="login-link">Log in</a>
   </div>
 
+  <div class="stats" *ngIf="currentUser?.role === 'Organizer'">
+    <div class="stat">
+      <span class="stat-number">{{ totalCampaigns }}</span>
+      <span class="stat-label">Campaigns</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ totalTarget }}</span>
+      <span class="stat-label">Targeted users</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ totalSent }}</span>
+      <span class="stat-label">Sent</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number failed-number">{{ totalFailed }}</span>
+      <span class="stat-label">Failed</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ deliveryRate }}%</span>
+      <span class="stat-label">Delivery rate</span>
+    </div>
+  </div>
+
+  <div class="card by-category" *ngIf="currentUser?.role === 'Organizer' && categoryStats.length > 0">
+    <h2>Performance by category</h2>
+    <div class="category-row" *ngFor="let item of categoryStats">
+      <span class="category-name">{{ item.category }}</span>
+      <div class="bar">
+        <div class="bar-fill" [style.width.%]="item.share"></div>
+      </div>
+      <span class="category-value">{{ item.sent }} sent · {{ item.campaigns }} campaign(s)</span>
+    </div>
+  </div>
+
   <div class="layout" *ngIf="currentUser?.role === 'Organizer'">
     <form class="card" [formGroup]="campaignForm" (ngSubmit)="onSend()">
       <h2>New campaign</h2>

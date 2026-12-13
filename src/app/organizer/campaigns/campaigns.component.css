@@ -149,3 +149,84 @@ textarea[pTextarea] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #e8e5f5;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(116, 86, 232, 0.07);
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: #7456e8;
+}
+
+.failed-number {
+  color: #d62828;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* Performance by category */
+.by-category {
+  margin-bottom: 24px;
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 190px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.category-name {
+  font-weight: 600;
+  color: #24243e;
+}
+
+.bar {
+  height: 10px;
+  background: #efebfd;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #7456e8;
+  border-radius: 999px;
+}
+
+.category-value {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+@media (max-width: 960px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .category-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
