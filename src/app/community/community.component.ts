@@ -31,6 +31,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
   threads: Thread[] = [];
   events: Events[] = [];
   selectedEventId: string = '';
+  activeCategory: string = 'General';
+  categoryEvents: Events[] = [];
   replyingTo: Message | null = null;
   messageForm: FormGroup;
   posting: boolean = false;
@@ -72,6 +74,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
 
     this.eventsSubscription = this.eventService.getEvents().subscribe((value) => {
       this.events = [...value].sort((a, b) => a.name.localeCompare(b.name));
+      this.updateCategoryEvents();
     });
 
     this.peopleSubscription = this.connectionService.getPeople().subscribe((value) => {
@@ -132,21 +135,23 @@ export class CommunityComponent implements OnInit, OnDestroy {
   selectTopic(topic: string) {
     this.selectedTopic = topic;
     this.topicTitle = topic;
+    this.activeCategory = topic;
     this.selectedEventId = '';
+    this.updateCategoryEvents();
     this.resetDiscussion();
   }
 
-  // every event has its own discussion
-  onEventPicked(eventId: string) {
-    const picked = this.events.find((e) => e.id === eventId);
-
-    if (!picked) {
-      return;
-    }
-
-    this.selectedTopic = 'event:' + eventId;
-    this.topicTitle = picked.name;
+  // open the discussion of one event inside the active category
+  selectEvent(event: Events) {
+    this.selectedEventId = event.id || '';
+    this.selectedTopic = 'event:' + event.id;
+    this.topicTitle = event.name;
     this.resetDiscussion();
+  }
+
+  // only the events of the chosen category are listed
+  updateCategoryEvents() {
+    this.categoryEvents = this.events.filter((e) => e.category === this.activeCategory);
   }
 
   resetDiscussion() {

@@ -32,24 +32,39 @@
         type="button"
         class="chip"
         *ngFor="let topic of topics"
-        [ngClass]="{ active: topic === selectedTopic }"
+        [ngClass]="{ active: topic === activeCategory }"
         (click)="selectTopic(topic)"
       >
         {{ topic }}
       </button>
     </div>
 
-    <div class="event-picker">
-      <label for="eventTopic">Or join the discussion of an event</label>
-      <p-select
-        inputId="eventTopic"
-        [options]="events"
-        optionLabel="name"
-        optionValue="id"
-        placeholder="Choose an event"
-        [(ngModel)]="selectedEventId"
-        (onChange)="onEventPicked($event.value)"
-      />
+    <div class="event-row" *ngIf="activeCategory !== 'General'">
+      <span class="event-row-label">Events in {{ activeCategory }}</span>
+
+      <p class="event-row-empty" *ngIf="categoryEvents.length === 0">
+        No events in this category yet.
+      </p>
+
+      <div class="event-chips" *ngIf="categoryEvents.length > 0">
+        <button
+          type="button"
+          class="chip small"
+          [ngClass]="{ active: selectedEventId === '' }"
+          (click)="selectTopic(activeCategory)"
+        >
+          All {{ activeCategory }}
+        </button>
+        <button
+          type="button"
+          class="chip small"
+          *ngFor="let event of categoryEvents"
+          [ngClass]="{ active: selectedEventId === event.id }"
+          (click)="selectEvent(event)"
+        >
+          {{ event.name }}
+        </button>
+      </div>
     </div>
 
     <div class="layout">

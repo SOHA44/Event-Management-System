@@ -296,16 +296,38 @@ textarea[pTextarea] {
 }
 
 /* Event discussions + replies */
-.event-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 340px;
-  margin-bottom: 22px;
+.event-row {
+  margin: -6px 0 22px;
+  padding: 12px 16px;
+  background: #f8f7fd;
+  border-radius: 12px;
 }
 
-.event-picker p-select {
-  width: 100%;
+.event-row-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.event-row-empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.event-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+
+.chip.small {
+  padding: 5px 12px;
+  font-size: 13px;
 }
 
 .thread {
