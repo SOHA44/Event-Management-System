@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { EventService } from '../../core/services/event.service';
 import { CampaignService } from '../../core/services/campaign.service';
+import { EmailService } from '../../core/services/email.service';
 
 @Component({
   selector: 'app-campaigns',
@@ -26,6 +27,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
   recipients: User[] = [];
   campaigns: Campaign[] = [];
   sending: boolean = false;
+  sendProgress: string = '';
 
   totalCampaigns: number = 0;
   totalTarget: number = 0;
@@ -45,6 +47,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private eventService: EventService,
     private campaignService: CampaignService,
+    private emailService: EmailService,
     private messageService: MessageService
   ) {
     this.campaignForm = this.fb.group({
@@ -160,21 +163,55 @@ export class CampaignsComponent implements OnInit, OnDestroy {
     return !!user.email && user.email.includes('@');
   }
 
-  onSend() {
+  async onSend() {
     if (!this.currentUser) {
       return;
     }
 
-    const selectedEvent = this.myEvents.find((e) => e.id === this.campaignForm.value.eventId);
+    // keep a copy, the live list can change while we are sending
+    const allRecipients = [...this.recipients];
+    const targets = allRecipients.filter((r) => this.hasValidEmail(r));
 
-    // sending is simulated: users with a valid email count as sent, the others as failed
-    const targetCount = this.recipients.length;
-    const sentCount = this.recipients.filter((r) => this.hasValidEmail(r)).length;
+    if (targets.length === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Nobody to send to',
+        detail: 'No targeted user has a valid email.',
+      });
+      return;
+    }
+
+    const selectedEvent = this.myEvents.find((e) => e.id === this.campaignForm.value.eventId);
+    const eventName = selectedEvent ? selectedEvent.name : '';
+
+    this.sending = true;
+    let sentCount = 0;
+
+    // one email per user, one after the other
+    for (let i = 0; i < targets.length; i++) {
+      this.sendProgress = 'Sending ' + (i + 1) + ' of ' + targets.length + '...';
+
+      try {
+        await this.emailService.sendEmail({
+          to_email: targets[i].email,
+          to_name: targets[i].fullName,
+          from_name: this.currentUser.fullName,
+          subject: this.campaignForm.value.subject,
+          message: this.campaignForm.value.body,
+          event_name: eventName,
+        });
+        sentCount++;
+      } catch (error) {
+        console.error('Email failed for', targets[i].email, error);
+      }
+    }
+
+    const targetCount = allRecipients.length;
 
     const campaign: Campaign = {
       organizerId: this.currentUser.uid,
       eventId: this.campaignForm.value.eventId,
-      eventName: selectedEvent ? selectedEvent.name : '',
+      eventName: eventName,
       name: this.campaignForm.value.name,
       category: this.campaignForm.value.category,
       subject: this.campaignForm.value.subject,
@@ -185,23 +222,24 @@ export class CampaignsComponent implements OnInit, OnDestroy {
       sentAt: new Date().toISOString(),
     };
 
-    this.sending = true;
     this.campaignService.addCampaign(campaign).subscribe({
       next: () => {
         this.sending = false;
+        this.sendProgress = '';
         this.campaignForm.reset();
         this.messageService.add({
-          severity: 'success',
-          summary: 'Campaign sent',
-          detail: 'Sent to ' + sentCount + ' of ' + targetCount + ' users.',
+          severity: sentCount === targets.length ? 'success' : 'warn',
+          summary: 'Campaign finished',
+          detail: sentCount + ' of ' + targetCount + ' emails were sent.',
         });
       },
       error: () => {
         this.sending = false;
+        this.sendProgress = '';
         this.messageService.add({
           severity: 'error',
-          summary: 'Could not send',
-          detail: 'Something went wrong, please try again.',
+          summary: 'Could not save',
+          detail: 'The emails went out but the campaign was not saved.',
         });
       },
     });

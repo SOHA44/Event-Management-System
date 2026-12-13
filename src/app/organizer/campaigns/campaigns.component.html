@@ -111,7 +111,8 @@
       </div>
 
       <p-button type="submit" label="Send campaign" [disabled]="!campaignForm.valid" [loading]="sending" />
-      <p class="note">Sending is simulated: the campaign is saved and counted, no real email leaves the system.</p>
+      <p class="note" *ngIf="sending">{{ sendProgress }}</p>
+      <p class="note" *ngIf="!sending">Emails are sent for real, one per targeted user.</p>
     </form>
 
     <div class="card">
