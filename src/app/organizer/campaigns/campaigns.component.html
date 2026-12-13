@@ -3,25 +3,65 @@
 <section class="page">
   <header class="page-header">
     <h1>Email campaigns</h1>
-    <p>Reach attendees who are interested in a category and promote your next event.</p>
+    <p>Promote your events to attendees who are interested in the same category.</p>
   </header>
 
-  <div class="layout">
+  <!-- not an organizer -->
+  <div class="card locked" *ngIf="checkedUser && currentUser?.role !== 'Organizer'">
+    <h2>Organizers only</h2>
+    <p *ngIf="currentUser">This page is for organizer accounts.</p>
+    <p *ngIf="!currentUser">Log in with an organizer account to manage campaigns.</p>
+    <a *ngIf="!currentUser" routerLink="/signpage" class="login-link">Log in</a>
+  </div>
+
+  <div class="layout" *ngIf="currentUser?.role === 'Organizer'">
     <form class="card" [formGroup]="campaignForm" (ngSubmit)="onSend()">
       <h2>New campaign</h2>
 
       <div class="field">
-        <label for="category">Audience category</label>
+        <label for="name">Campaign name</label>
+        <input pInputText id="name" formControlName="name" placeholder="e.g. Flutter Workshop Promotion" />
+        <small class="problem" *ngIf="campaignForm.get('name')?.touched && campaignForm.get('name')?.invalid">
+          Name must be at least 3 characters.
+        </small>
+      </div>
+
+      <div class="field">
+        <label for="eventId">Event</label>
+        <p-select
+          inputId="eventId"
+          formControlName="eventId"
+          [options]="myEvents"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Choose an event"
+          (onChange)="onEventSelected($event.value)"
+        />
+        <small class="hint" *ngIf="myEvents.length === 0">
+          You have no events yet. <a routerLink="/organizer/newevent">Create one first</a>.
+        </small>
+      </div>
+
+      <div class="field">
+        <label for="category">Target category</label>
         <p-select
           inputId="category"
           formControlName="category"
-          [options]="categories"
+          [options]="categoryOptions"
           placeholder="Choose a category"
         />
       </div>
 
+      <div class="audience" *ngIf="campaignForm.value.category">
+        <span class="audience-number">{{ recipients.length }}</span>
+        <span>users will be targeted</span>
+      </div>
+      <p class="hint warn" *ngIf="campaignForm.value.category && recipients.length === 0">
+        No attendee has picked this category as an interest yet.
+      </p>
+
       <div class="field">
-        <label for="subject">Subject</label>
+        <label for="subject">Email subject</label>
         <input pInputText id="subject" formControlName="subject" placeholder="e.g. Early-bird tickets are live" />
         <small class="problem" *ngIf="campaignForm.get('subject')?.touched && campaignForm.get('subject')?.invalid">
           Subject must be at least 3 characters.
@@ -29,32 +69,43 @@
       </div>
 
       <div class="field">
-        <label for="body">Message</label>
+        <label for="body">Email content</label>
         <textarea pTextarea id="body" formControlName="body" rows="6" placeholder="Write your email..."></textarea>
         <small class="problem" *ngIf="campaignForm.get('body')?.touched && campaignForm.get('body')?.invalid">
-          Message must be at least 10 characters.
+          Content must be at least 10 characters.
         </small>
       </div>
 
       <p-button type="submit" label="Send campaign" [disabled]="!campaignForm.valid" [loading]="sending" />
+      <p class="note">Sending is simulated: the campaign is saved and counted, no real email leaves the system.</p>
     </form>
 
     <div class="card">
-      <h2>Sent campaigns <span class="count">{{ campaigns.length }}</span></h2>
+      <h2>Your campaigns <span class="count">{{ campaigns.length }}</span></h2>
 
       <p-table [value]="campaigns">
         <ng-template #header>
           <tr>
+            <th>Campaign</th>
             <th>Category</th>
-            <th>Subject</th>
+            <th>Audience</th>
             <th>Sent</th>
+            <th>Date</th>
             <th></th>
           </tr>
         </ng-template>
         <ng-template #body let-campaign>
           <tr>
+            <td>
+              {{ campaign.name }}
+              <small class="sub">{{ campaign.eventName }}</small>
+            </td>
             <td><p-tag [value]="campaign.category" /></td>
-            <td>{{ campaign.subject }}</td>
+            <td>{{ campaign.targetCount }}</td>
+            <td>
+              {{ campaign.sentCount }}
+              <small class="failed" *ngIf="campaign.failedCount > 0">{{ campaign.failedCount }} failed</small>
+            </td>
             <td>{{ campaign.sentAt | date: 'MMM d, h:mm a' }}</td>
             <td>
               <p-button label="Delete" severity="danger" [text]="true" size="small" (onClick)="onDelete(campaign)" />
@@ -63,7 +114,7 @@
         </ng-template>
         <ng-template #emptymessage>
           <tr>
-            <td colspan="4" class="empty">No campaigns sent yet.</td>
+            <td colspan="6" class="empty">No campaigns sent yet.</td>
           </tr>
         </ng-template>
       </p-table>
