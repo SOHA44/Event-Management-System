@@ -39,32 +39,73 @@
       </button>
     </div>
 
+    <div class="event-picker">
+      <label for="eventTopic">Or join the discussion of an event</label>
+      <p-select
+        inputId="eventTopic"
+        [options]="events"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Choose an event"
+        [(ngModel)]="selectedEventId"
+        (onChange)="onEventPicked($event.value)"
+      />
+    </div>
+
     <div class="layout">
       <div class="card">
-        <h2>{{ selectedTopic }} <span class="count">{{ messages.length }}</span></h2>
+        <h2>{{ topicTitle }} <span class="count">{{ messages.length }}</span></h2>
 
         <p class="empty" *ngIf="messages.length === 0">No messages yet. Start the conversation!</p>
 
         <ul class="messages">
-          <li class="message" *ngFor="let message of messages">
-            <span class="avatar">{{ message.userName.charAt(0) | uppercase }}</span>
-            <div class="bubble">
-              <p class="meta">
-                <strong>{{ message.userName }}</strong>
-                <span>{{ message.sentAt | date: 'MMM d, h:mm a' }}</span>
-              </p>
-              <p class="text">{{ message.text }}</p>
+          <li class="thread" *ngFor="let thread of threads">
+            <div class="message">
+              <span class="avatar">{{ thread.message.userName.charAt(0) | uppercase }}</span>
+              <div class="bubble">
+                <p class="meta">
+                  <strong>{{ thread.message.userName }}</strong>
+                  <span>{{ thread.message.sentAt | date: 'MMM d, h:mm a' }}</span>
+                </p>
+                <p class="text">{{ thread.message.text }}</p>
+                <button
+                  type="button"
+                  class="reply-link"
+                  *ngIf="currentUser"
+                  (click)="startReply(thread.message)"
+                >
+                  Reply
+                </button>
+              </div>
             </div>
+
+            <ul class="replies" *ngIf="thread.replies.length > 0">
+              <li class="message" *ngFor="let reply of thread.replies">
+                <span class="avatar small">{{ reply.userName.charAt(0) | uppercase }}</span>
+                <div class="bubble">
+                  <p class="meta">
+                    <strong>{{ reply.userName }}</strong>
+                    <span>{{ reply.sentAt | date: 'MMM d, h:mm a' }}</span>
+                  </p>
+                  <p class="text">{{ reply.text }}</p>
+                </div>
+              </li>
+            </ul>
           </li>
         </ul>
       </div>
 
       <div class="card">
         <ng-container *ngIf="currentUser; else loginPrompt">
-          <h2>Post in {{ selectedTopic }}</h2>
+          <h2>{{ replyingTo ? 'Write a reply' : 'Post in ' + topicTitle }}</h2>
 
           <form [formGroup]="messageForm" (ngSubmit)="onPost()">
             <p class="posting-as">Posting as <strong>{{ currentUser.fullName }}</strong></p>
+
+            <p class="replying" *ngIf="replyingTo">
+              Replying to <strong>{{ replyingTo.userName }}</strong>
+              <button type="button" class="reply-link" (click)="cancelReply()">Cancel</button>
+            </p>
 
             <div class="field">
               <label for="text">Message</label>
@@ -83,7 +124,7 @@
 
             <p-button
               type="submit"
-              label="Post message"
+              [label]="replyingTo ? 'Send reply' : 'Post message'"
               [disabled]="!messageForm.valid"
               [loading]="posting"
             />

@@ -36,6 +36,7 @@ export class DiscussionService {
           userName: message.userName,
           text: message.text,
           sentAt: message.sentAt,
+          parentId: message.parentId ?? '',
         }).then((document) => document.id)
       );
     });

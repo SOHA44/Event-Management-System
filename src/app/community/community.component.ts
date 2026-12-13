@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { Message } from '../Interface/message';
+import { Message, Thread } from '../Interface/message';
 import { Connection } from '../Interface/connection';
 import { User } from '../model/User';
 import { categories } from '../core/categories';
@@ -10,7 +10,8 @@ import { AuthService } from '../core/services/auth.service';
 import { UserService } from '../core/services/user.service';
 import { DiscussionService } from '../core/services/discussion.service';
 import { ConnectionService } from '../core/services/connection.service';
-
+import { Events } from '../model/Event';
+import { EventService } from '../core/services/event.service';
 
 @Component({
   selector: 'app-community',
@@ -25,7 +26,12 @@ export class CommunityComponent implements OnInit, OnDestroy {
   // discussions
   topics: string[] = ['General', ...categories];
   selectedTopic: string = 'General';
+  topicTitle: string = 'General';
   messages: Message[] = [];
+  threads: Thread[] = [];
+  events: Events[] = [];
+  selectedEventId: string = '';
+  replyingTo: Message | null = null;
   messageForm: FormGroup;
   posting: boolean = false;
 
@@ -45,6 +51,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   private peopleSubscription?: Subscription;
   private connectionsSubscription?: Subscription;
   private incomingSubscription?: Subscription;
+  private eventsSubscription?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -52,6 +59,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private discussionService: DiscussionService,
     private connectionService: ConnectionService,
+    private eventService: EventService,
     private toast: MessageService
   ) {
     this.messageForm = this.fb.group({
@@ -61,6 +69,10 @@ export class CommunityComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.loadMessages();
+
+    this.eventsSubscription = this.eventService.getEvents().subscribe((value) => {
+      this.events = [...value].sort((a, b) => a.name.localeCompare(b.name));
+    });
 
     this.peopleSubscription = this.connectionService.getPeople().subscribe((value) => {
       this.people = value;
@@ -94,6 +106,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.peopleSubscription?.unsubscribe();
     this.connectionsSubscription?.unsubscribe();
     this.incomingSubscription?.unsubscribe();
+    this.eventsSubscription?.unsubscribe();
   }
 
   // ######################## discussions ##########################
@@ -105,13 +118,50 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe((value) => {
         // oldest first
         this.messages = [...value].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+
+        // top-level messages, each with its replies
+        this.threads = this.messages
+          .filter((m) => !m.parentId)
+          .map((m) => ({
+            message: m,
+            replies: this.messages.filter((r) => r.parentId === m.id),
+          }));
       });
   }
 
   selectTopic(topic: string) {
     this.selectedTopic = topic;
+    this.topicTitle = topic;
+    this.selectedEventId = '';
+    this.resetDiscussion();
+  }
+
+  // every event has its own discussion
+  onEventPicked(eventId: string) {
+    const picked = this.events.find((e) => e.id === eventId);
+
+    if (!picked) {
+      return;
+    }
+
+    this.selectedTopic = 'event:' + eventId;
+    this.topicTitle = picked.name;
+    this.resetDiscussion();
+  }
+
+  resetDiscussion() {
     this.messages = [];
+    this.threads = [];
+    this.replyingTo = null;
     this.loadMessages();
+  }
+
+  startReply(message: Message) {
+    this.replyingTo = message;
+  }
+
+  cancelReply() {
+    this.replyingTo = null;
   }
 
   onPost() {
@@ -125,12 +175,14 @@ export class CommunityComponent implements OnInit, OnDestroy {
       userName: this.currentUser.fullName,
       text: this.messageForm.value.text.trim(),
       sentAt: new Date().toISOString(),
+      parentId: this.replyingTo ? this.replyingTo.id : '',
     };
 
     this.posting = true;
     this.discussionService.addMessage(message).subscribe({
       next: () => {
         this.posting = false;
+        this.replyingTo = null;
         this.messageForm.reset();
       },
       error: () => {
