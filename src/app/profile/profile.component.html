@@ -1,4 +1,3 @@
-
 <div class="profile-page">
 
   <!-- Main Content -->
@@ -97,6 +96,21 @@
             <div>
               <span>Account Role</span>
               <p>{{ userProfile.role }}</p>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="userProfile.role === 'Attendee'">
+            <div class="info-icon">
+              <i class="bi bi-heart"></i>
+            </div>
+            <div>
+              <span>Interests</span>
+              <p *ngIf="!userProfile.interests || userProfile.interests.length === 0">
+                None yet. Add some from Edit Profile.
+              </p>
+              <div class="interest-tags" *ngIf="userProfile.interests && userProfile.interests.length > 0">
+                <span class="interest-tag" *ngFor="let item of userProfile.interests">{{ item }}</span>
+              </div>
             </div>
           </div>
 

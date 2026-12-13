@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { UserRole } from '../../model/User';
+import { categories } from '../../core/categories';
 
 @Component({
   selector: 'app-register',
@@ -25,6 +26,7 @@ export class RegisterComponent {
   loading = false;
   errorMessage = '';
   showPassword = false;
+  categoryOptions: string[] = categories;
   showConfirmPassword = false;
   constructor(
     private fb: FormBuilder,
@@ -51,6 +53,8 @@ export class RegisterComponent {
         ]],
 
         role: ['Attendee' as UserRole, Validators.required],
+
+        interests: [[] as string[]],
 
         password: ['', [
           Validators.required,
@@ -84,6 +88,23 @@ export class RegisterComponent {
       : { passwordMismatch: true };
   }
 
+    // check if a category is selected
+  isInterestSelected(category: string): boolean {
+    const selected: string[] = this.registerForm.value.interests || [];
+    return selected.includes(category);
+  }
+
+  // add or remove a category from the interests
+  toggleInterest(category: string): void {
+    const selected: string[] = this.registerForm.value.interests || [];
+
+    const updated = selected.includes(category)
+      ? selected.filter((item) => item !== category)
+      : [...selected, category];
+
+    this.registerForm.patchValue({ interests: updated });
+  }
+
   // Register a new account
   async onSubmit(): Promise<void> {
 
@@ -113,7 +134,8 @@ export class RegisterComponent {
         email: formValue.email!,
         phone: formValue.phone!,
         role: formValue.role as UserRole,
-        photoURL: null
+        photoURL: null,
+        interests: formValue.role === 'Attendee' ? (formValue.interests ?? []) : []
       });
 
       // Step 3: Navigate to profile page

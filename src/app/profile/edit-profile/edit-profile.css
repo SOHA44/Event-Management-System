@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   min-height: 100vh;
@@ -402,4 +401,33 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+/* Interests (attendees only) */
+.interest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interest-chip {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b4bb5;
+  background: #fff;
+  border: 1px solid #d9d2f7;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.interest-chip:hover {
+  background: #efebfd;
+}
+
+.interest-chip.selected {
+  color: #fff;
+  background: #7456e8;
+  border-color: #7456e8;
 }

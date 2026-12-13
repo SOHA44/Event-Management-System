@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { User } from '../../model/User';
+import { categories } from '../../core/categories';
 import { CloudinaryService } from '../../core/services/cloudinary';
 @Component({
   selector: 'app-edit-profile',
@@ -20,6 +21,8 @@ export class EditProfileComponent implements OnInit {
 
   fullName = '';
   phone = '';
+  categoryOptions: string[] = categories;
+  interests: string[] = [];
 
   loading = true;
   saving = false;
@@ -55,6 +58,7 @@ export class EditProfileComponent implements OnInit {
 
       this.fullName = this.userProfile.fullName;
       this.phone = this.userProfile.phone;
+      this.interests = this.userProfile.interests || [];
 
     } catch (error: any) {
       this.errorMessage = error.message || 'Failed to load profile.';
@@ -62,6 +66,14 @@ export class EditProfileComponent implements OnInit {
       this.loading = false;
     }
   }
+
+    // add or remove a category from the interests
+  toggleInterest(category: string): void {
+    this.interests = this.interests.includes(category)
+      ? this.interests.filter((item) => item !== category)
+      : [...this.interests, category];
+  }
+
   onFileSelected(event: Event): void {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
@@ -123,7 +135,8 @@ async onSave(): Promise<void> {
     await this.userService.updateUserProfile(this.userProfile.uid, {
       fullName: this.fullName.trim(),
       phone: this.phone.trim(),
-      photoURL: photoURL
+      photoURL: photoURL,
+      interests: this.interests
     });
 
     this.successMessage = 'Profile updated successfully!';

@@ -10,6 +10,7 @@ export interface User {
   phone: string;
   role: UserRole;
   photoURL: string | null;
+  interests?: string[];
   createdAt: Timestamp;
   updatedAt?: Timestamp;
 }

@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   min-height: 100vh;
@@ -312,4 +311,21 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+/* Interests */
+.interest-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.interest-tag {
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7456e8;
+  background: #efebfd;
+  border-radius: 999px;
 }

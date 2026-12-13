@@ -54,7 +54,7 @@ export class UserService {
   // 3. Update editable profile information
   updateUserProfile(
     uid: string,
-    updates: Partial<Pick<User, 'fullName' | 'phone' | 'photoURL'>>
+    updates: Partial<Pick<User, 'fullName' | 'phone' | 'photoURL' | 'interests'>>
   ) {
     return runInInjectionContext(this.injector, () => {
       const userDocument = doc(this.firestore, 'Users', uid);
