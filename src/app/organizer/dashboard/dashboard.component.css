@@ -264,7 +264,42 @@ nav {
   cursor: pointer;
   font-weight: 600;
 }
+.event-stat {
+  font-weight: 600;
+  color: #555;
+  background: #eef3fa;
+  padding: 7px 12px;
+  border-radius: 6px;
+}
 
+.revenue {
+  color: #198754;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticket-badge {
+  background: #f0f3fa;
+  color: #5476a5;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  min-width: 1100px;
+}
 
 /* TABLE */
 

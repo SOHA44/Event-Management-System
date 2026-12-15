@@ -198,84 +198,126 @@
 
         <table>
 
-          <thead>
+      <thead>
+  <tr>
+    <th>EVENT</th>
+    <th>CATEGORY</th>
+    <th>DATE</th>
+    <th>LOCATION</th>
+    <th>TICKETS SOLD</th>
+    <th>REVENUE</th>
+    <th>TICKET TYPES</th>
+    <th>STATUS</th>
+    <th>ACTIONS</th>
+  </tr>
+</thead>
 
-            <tr>
-              <th>EVENT</th>
-              <th>CATEGORY</th>
-              <th>DATE</th>
-              <th>LOCATION</th>
-              <th>STATUS</th>
-              <th>ACTIONS</th>
-            </tr>
+<tbody>
 
-          </thead>
+  <tr *ngFor="let event of events">
 
+    <!-- EVENT -->
 
-          <tbody>
+    <td>
+      <div class="event-info">
 
-            <tr *ngFor="let event of events">
+        <img
+          *ngIf="event.imageUrl"
+          [src]="event.imageUrl"
+          alt="Event image">
 
-              <td>
+        <div class="image-placeholder" *ngIf="!event.imageUrl">
+          E
+        </div>
 
-                <div class="event-info">
+        <span>{{ event.name }}</span>
 
-                  <img
-                    *ngIf="event.imageUrl"
-                    [src]="event.imageUrl"
-                    alt="Event image">
+      </div>
+    </td>
 
-                  <div class="image-placeholder"
-                       *ngIf="!event.imageUrl">
-                    E
-                  </div>
+    <!-- CATEGORY -->
 
-                  <span>{{ event.name }}</span>
+    <td>{{ event.category }}</td>
 
-                </div>
+    <!-- DATE -->
 
-              </td>
+    <td>{{ event.date.toDate() | date:'mediumDate' }}</td>
 
-              <td>{{ event.category }}</td>
+    <!-- LOCATION -->
 
-              <td>{{ event.date.toDate() | date:'mediumDate' }}</td>
+    <td>{{ event.location }}</td>
 
-              <td>{{ event.location }}</td>
+    <!-- TICKETS SOLD -->
 
-              <td>
+    <td>
+      <span class="event-stat">
+        {{ event.ticketsSold || 0 }}
+      </span>
+    </td>
 
-                <span class="status"
-                      [class.completed]="getEventStatus(event) === 'Completed'">
+    <!-- REVENUE -->
 
-                  {{ getEventStatus(event) }}
+    <td>
+      <span class="revenue">
+        {{ event.totalRevenue || 0 }} EGP
+      </span>
+    </td>
 
-                </span>
+    <!-- TICKET TYPES -->
 
-              </td>
+    <td>
+      <div class="ticket-list">
 
-              <td>
+        <span
+          class="ticket-badge"
+          *ngFor="let ticket of event.ticketType">
 
-                <div class="actions">
+          {{ ticket.name }} - {{ ticket.price }} EGP
 
-                  <button
-                    class="edit-btn"
-                    (click)="editEvent(event.id!)">
-                    Edit
-                  </button>
+        </span>
 
-                  <button
-                    class="delete-btn"
-                    (click)="deleteEvent(event.id!)">
-                    Delete
-                  </button>
+      </div>
+    </td>
 
-                </div>
+    <!-- STATUS -->
 
-              </td>
+    <td>
+      <span
+        class="status"
+        [class.completed]="getEventStatus(event) === 'Completed'">
 
-            </tr>
+        {{ getEventStatus(event) }}
 
-          </tbody>
+      </span>
+    </td>
+
+    <!-- ACTIONS -->
+
+    <td>
+      <div class="actions">
+
+        <button
+          class="edit-btn"
+          (click)="editEvent(event.id!)">
+
+          Edit
+
+        </button>
+
+        <button
+          class="delete-btn"
+          (click)="deleteEvent(event.id!)">
+
+          Delete
+
+        </button>
+
+      </div>
+    </td>
+
+  </tr>
+
+</tbody>
 
         </table>
 

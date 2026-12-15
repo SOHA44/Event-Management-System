@@ -105,18 +105,17 @@ calculateStatistics(): void {
 
   }).length;
 
-  // Tickets Sold
+  // Total Tickets Sold
   this.ticketsSold = this.events.reduce((total, event) => {
+
     return total + (Number(event.ticketsSold) || 0);
+
   }, 0);
 
   // Total Revenue
   this.totalRevenue = this.events.reduce((total, event) => {
 
-    const sold = Number(event.ticketsSold) || 0;
-    const price = Number(event.price) || 0;
-
-    return total + (sold * price);
+    return total + (Number(event.totalRevenue) || 0);
 
   }, 0);
 
