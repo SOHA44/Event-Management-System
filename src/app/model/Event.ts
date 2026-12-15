@@ -1,5 +1,10 @@
 import { Timestamp } from '@angular/fire/firestore';
 
+export interface TicketType {
+    name: string;
+    price: number;
+}
+
 export class Event {
     constructor(
         public id: string,
@@ -13,7 +18,7 @@ export class Event {
         public price: number,
         public availableTickets: number,
         public category: string,
-        public ticketType: string,
+        public ticketType: TicketType[],
         public status: string,
         public ticketsSold: number,
         public totalRevenue: number

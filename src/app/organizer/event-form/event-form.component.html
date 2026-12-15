@@ -108,35 +108,73 @@
 
       </div>
 
-      <h3>Ticket Information</h3>
+<h3>Ticket Information</h3>
 
-      <div class="form-row">
+<div class="ticket-section">
 
-        <div class="form-group">
-          <label>Ticket Type</label>
+  <div
+    class="ticket-card"
+    *ngFor="let ticket of ticketTypes; let i = index">
 
-          <select
-            name="ticketType"
-            [(ngModel)]="event.ticketType">
+    <div class="ticket-header">
 
-            <option value="General Admission">General Admission</option>
-            <option value="VIP">VIP</option>
+      <h4>Ticket {{ i + 1 }}</h4>
 
-          </select>
-        </div>
+      <button
+        type="button"
+        class="remove-ticket"
+        *ngIf="ticketTypes.length > 1"
+        (click)="removeTicketType(i)">
 
-        <div class="form-group">
-          <label>Ticket Price (EGP)</label>
+        Remove
 
-          <input
-            type="number"
-            name="ticketPrice"
-            [(ngModel)]="event.price"
-            min="0"
-            required>
-        </div>
+      </button>
+
+    </div>
+
+    <div class="form-row">
+
+      <div class="form-group">
+
+        <label>Ticket Name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="ticket.name"
+          name="ticketName{{i}}"
+          placeholder="e.g. VIP"
+          required>
 
       </div>
+
+      <div class="form-group">
+
+        <label>Ticket Price (EGP)</label>
+
+        <input
+          type="number"
+          [(ngModel)]="ticket.price"
+          name="ticketPrice{{i}}"
+          min="0"
+          placeholder="Enter price"
+          required>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <button
+    type="button"
+    class="add-ticket"
+    (click)="addTicketType()">
+
+    + Add Another Ticket Type
+
+  </button>
+
+</div>
 
       <button
         type="submit"

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
 import { EventService } from '../../core/services/event.service';
-import { Event } from '../../model/Event';
+import { Event, TicketType } from '../../model/Event';
 
 @Component({
   selector: 'app-event-form',
@@ -12,42 +12,118 @@ import { Event } from '../../model/Event';
 export class EventFormComponent {
 
   eventDateInput = '';
+
   event = this.createEmptyEvent();
 
   saving = false;
 
+  ticketTypes: TicketType[] = [
+    {
+      name: 'General Admission',
+      price: 0
+    }
+  ];
+
   constructor(private eventService: EventService) {}
 
+  addTicketType(): void {
+    this.ticketTypes.push({
+      name: '',
+      price: 0
+    });
+  }
+
+  removeTicketType(index: number): void {
+    if (this.ticketTypes.length > 1) {
+      this.ticketTypes.splice(index, 1);
+    }
+  }
+
   createEvent(): void {
+
+    if (this.saving) {
+      return;
+    }
+
     const date = new Date(`${this.eventDateInput}T${this.event.time}`);
+
     if (Number.isNaN(date.getTime())) {
       alert('Please enter a valid event date and time.');
       return;
     }
 
+    // Validate ticket types
+    if (
+      this.ticketTypes.length === 0 ||
+      this.ticketTypes.some(ticket =>
+        !ticket.name.trim() ||
+        !Number.isFinite(Number(ticket.price)) ||
+        Number(ticket.price) < 0
+      )
+    ) {
+      alert('Please enter valid ticket names and prices.');
+      return;
+    }
+
     this.event.date = Timestamp.fromDate(date);
+
+    // Save all ticket types and their prices
+    this.event.ticketType = this.ticketTypes.map(ticket => ({
+      name: ticket.name.trim(),
+      price: Number(ticket.price)
+    }));
+
+    // Keep the first ticket price for old code compatibility
+    this.event.price = this.event.ticketType[0].price;
+
     this.saving = true;
+
     this.eventService.createEvent(this.event).subscribe({
+
       next: () => {
+
         this.saving = false;
+
         alert('Event created successfully!');
+
         this.resetForm();
+
       },
+
       error: (error: unknown) => {
+
         this.saving = false;
+
         console.error('Error creating event:', error);
-        const message = error instanceof Error ? error.message : 'Unknown error';
+
+        const message = error instanceof Error
+          ? error.message
+          : 'Unknown error';
+
         alert(`Could not create event: ${message}`);
+
       }
+
     });
   }
 
   private resetForm(): void {
+
     this.eventDateInput = '';
+
+    this.ticketTypes = [
+      {
+        name: 'General Admission',
+        price: 0
+      }
+    ];
+
     this.event = this.createEmptyEvent();
+
   }
 
   private createEmptyEvent(): Event {
+
     return new Event(
       '',
       '',
@@ -60,11 +136,12 @@ export class EventFormComponent {
       0,
       0,
       '',
-      'General Admission',
+      [],
       'Pending',
       0,
       0
     );
+
   }
 
 }

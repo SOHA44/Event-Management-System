@@ -84,7 +84,52 @@ button:disabled {
   color: #b42318;
   margin-top: 12px;
 }
+.ticket-section {
+  margin-top: 20px;
+}
 
+.ticket-card {
+  background: #f8f9fc;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.ticket-header h4 {
+  margin: 0;
+  color: #333;
+}
+
+.remove-ticket {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.add-ticket {
+ background: #7559d9;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.add-ticket:hover {
+  background: #6488bb;
+}
 @media(max-width: 700px) {
   .form-row {
     flex-direction: column;
