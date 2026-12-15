@@ -86,10 +86,12 @@ const booking: Ticket = {
   status: 'confirmed'
 };
        transaction.set(bookingRef, booking);
+const currentTicketsSold = eventData['ticketsSold'] || 0;
 
-        transaction.update(eventRef, {
-          availableTickets: availableTickets - quantity
-        });
+transaction.update(eventRef, {
+  availableTickets: availableTickets - quantity,
+  ticketsSold: currentTicketsSold + quantity
+});
 
         return bookingRef.id;
 

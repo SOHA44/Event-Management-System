@@ -15,6 +15,8 @@ export class Event {
         public category: string,
         public ticketType: string,
         public status: string,
+        public ticketsSold: number,
+        public totalRevenue: number
     ) { }
 }
 

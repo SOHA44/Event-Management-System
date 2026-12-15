@@ -65,4 +65,18 @@ export class UserService {
       });
     });
   }
+getUserById(uid: string): Promise<string | null> {
+  return runInInjectionContext(this.injector, async () => {
+
+    const userDocument = doc(this.firestore, 'Users', uid);
+    const documentSnapshot = await getDoc(userDocument);
+
+    if (documentSnapshot.exists()) {
+      const user = documentSnapshot.data() as User;
+      return user.fullName;
+    }
+
+    return null;
+  });
+}
 }

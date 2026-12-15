@@ -61,7 +61,10 @@ export class EventFormComponent {
       0,
       '',
       'General Admission',
-      'Pending'
+      'Pending',
+      0,
+      0
     );
   }
+
 }

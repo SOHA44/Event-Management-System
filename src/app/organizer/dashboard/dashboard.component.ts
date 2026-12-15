@@ -2,9 +2,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-
+import {AuthService} from '../../core/services/auth.service';
 import { EventService } from '../../core/services/event.service';
 import { Event } from '../../model/Event';
+import { UserService } from '../../core/services/user.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -14,7 +15,7 @@ import { Event } from '../../model/Event';
 })
 export class DashboardComponent  implements OnInit, OnDestroy {
 
-  organizerName = 'Soha';
+  organizerName = '';
   events: Event[] = [];
 
   totalEvents = 0;
@@ -29,12 +30,15 @@ export class DashboardComponent  implements OnInit, OnDestroy {
 
   constructor(
     private eventService: EventService,
-    private router: Router
+    private router: Router,
+    private authService: AuthService,
+    private userService: UserService
   ) {}
 
   // Initialize dashboard
   ngOnInit(): void {
     this.loadEvents();
+     this.loadOrganizerName();
   }
 
   // Load events from Firebase
@@ -68,28 +72,55 @@ export class DashboardComponent  implements OnInit, OnDestroy {
 
       });
   }
+// Load organizer name from Firebase
+loadOrganizerName(): void {
 
-  // Calculate dashboard statistics
-  calculateStatistics(): void {
+    this.authService.currentUser$.subscribe(async (user) => {
 
-    this.totalEvents = this.events.length;
+    if (user) {
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+      const name = await this.userService.getUserById(user.uid);
 
-    this.upcomingEvents = this.events.filter(event => {
-      const eventDate = event.date.toDate();
-      eventDate.setHours(0, 0, 0, 0);
+      this.organizerName = name || 'Organizer';
 
-      return eventDate >= today;
+    }
 
-    }).length;
+  });
 
+}
+ // Calculate dashboard statistics
+calculateStatistics(): void {
 
-    this.ticketsSold = 0;
-    this.totalRevenue = 0;
-  }
+  this.totalEvents = this.events.length;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  this.upcomingEvents = this.events.filter(event => {
+
+    const eventDate = event.date.toDate();
+    eventDate.setHours(0, 0, 0, 0);
+
+    return eventDate >= today;
+
+  }).length;
+
+  // Tickets Sold
+  this.ticketsSold = this.events.reduce((total, event) => {
+    return total + (Number(event.ticketsSold) || 0);
+  }, 0);
+
+  // Total Revenue
+  this.totalRevenue = this.events.reduce((total, event) => {
+
+    const sold = Number(event.ticketsSold) || 0;
+    const price = Number(event.price) || 0;
+
+    return total + (sold * price);
+
+  }, 0);
+
+}
  
   createNewEvent(): void {
 
