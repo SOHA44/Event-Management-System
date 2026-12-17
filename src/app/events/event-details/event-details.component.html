@@ -12,15 +12,14 @@
   <span>{{ successMessage }}</span>
 </div>
 
-<!-- Error Message -->
 <div class="message-box error" *ngIf="errorMessage">
   <span class="message-icon">!</span>
   <span>{{ errorMessage }}</span>
 </div>
 
-    <div *ngIf="errorMessage" class="message error">
-      {{ errorMessage }}
-    </div>
+<div *ngIf="errorMessage" class="message error">
+  {{ errorMessage }}
+</div>
 
     <ng-container *ngIf="event as currentEvent">
 
@@ -73,64 +72,93 @@
               <p>{{ currentEvent.location }}</p>
             </div>
           </div>
+<div class="detail-item">
+  <span class="detail-icon">🎟️</span>
+  <div>
+    <span class="detail-label">Available Ticket Types</span>
 
-          <div class="detail-item">
-            <span class="detail-icon">🎟️</span>
-            <div>
-              <span class="detail-label">Ticket Type</span>
-              <p>{{ currentEvent.ticketType || 'General Admission' }}</p>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="booking-section">
-
-          <div class="booking-info">
-            <span class="detail-label">Price per ticket</span>
-            <h2>{{ currentEvent.price }} <small>EGP</small></h2>
-            <p class="available">
-              {{ currentEvent.availableTickets }} tickets available
-            </p>
-          </div>
-
-          <div class="booking-controls">
-
-            <label for="quantity">Number of tickets</label>
-
-            <input
-              id="quantity"
-              type="number"
-              [(ngModel)]="quantity"
-              min="1"
-              [max]="currentEvent.availableTickets"
-              [disabled]="currentEvent.availableTickets <= 0"
-            />
-
-            <div class="total-price">
-              <span>Total Price</span>
-              <strong>{{ totalPrice }} EGP</strong>
-            </div>
-
-
-<button
-  class="book-btn"
-  (click)="bookTickets()"
-  [disabled]="
-    bookingLoading ||
-    currentEvent.availableTickets <= 0 ||
-    quantity < 1 ||
-    quantity > currentEvent.availableTickets
-  "
->
-  {{ bookingLoading ? 'Booking...' : 'Book Now' }}
-</button>
-
-
-          </div>
+    <p *ngFor="let ticket of currentEvent.ticketType || []">
+      {{ ticket.name }}
+    </p>
+  </div>
+</div>
 
         </div>
 
+      <div class="booking-section">
+
+  <div class="booking-info">
+    <span class="detail-label">Price per ticket</span>
+
+    <h2>{{ selectedTicket?.price || 0 }} <small>EGP</small></h2>
+
+    <p class="available">
+      {{ selectedTicket?.availableQuantity || 0 }} tickets available
+    </p>
+  </div>
+
+  <div class="booking-controls">
+
+    <label for="ticketType">Select Ticket Type</label>
+
+    <select
+      id="ticketType"
+      name="ticketType"
+      [(ngModel)]="selectedTicketType"
+      (ngModelChange)="quantity = 1"
+      [disabled]="bookingLoading">
+
+   <option
+  *ngFor="let ticket of currentEvent.ticketType || []"
+  [value]="ticket.name"
+  [disabled]="ticket.availableQuantity <= 0">
+
+  {{ ticket.name }}
+
+</option>
+
+    </select>
+
+    <label for="quantity">Number of tickets</label>
+
+    <input
+      id="quantity"
+      name="quantity"
+      type="number"
+      [(ngModel)]="quantity"
+      min="1"
+      [max]="selectedTicket?.availableQuantity || 0"
+      [disabled]="
+        bookingLoading ||
+        !selectedTicket ||
+        selectedTicket.availableQuantity <= 0
+      "
+    />
+
+    <div class="total-price">
+      <span>Total Price</span>
+      <strong>{{ totalPrice }} EGP</strong>
+    </div>
+
+    <button
+      class="book-btn"
+      type="button"
+      (click)="bookTickets()"
+      [disabled]="
+        bookingLoading ||
+        !selectedTicket ||
+        selectedTicket.availableQuantity <= 0 ||
+        quantity < 1 ||
+        quantity > selectedTicket.availableQuantity
+      ">
+
+      {{ bookingLoading ? 'Booking...' : 'Book Now' }}
+
+    </button>
+
+  </div>
+
+</div>
       </div>
     </ng-container>
 

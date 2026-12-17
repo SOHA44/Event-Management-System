@@ -33,7 +33,7 @@ export class TicketService {
     attendeeId: string,
     attendeeName: string,
     quantity: number,
-    //selectedTicketType: string
+    selectedTicketType: string
   ): Promise<string> {
 
     // Validate booking information
@@ -41,8 +41,8 @@ export class TicketService {
       !eventId ||
       !attendeeId ||
       !attendeeName.trim() 
-      // ||
-      // !selectedTicketType
+      ||
+      !selectedTicketType
     ) {
       return Promise.reject(
         new Error('Missing booking information.')
@@ -78,36 +78,63 @@ export class TicketService {
 
         const eventData = eventSnapshot.data();
 
-        //  Check available tickets
-        const availableTickets = eventData['availableTickets'];
+       
+// Check total available tickets
+const availableTickets = eventData['availableTickets'];
 
-        if (
-          typeof availableTickets !== 'number' ||
-          availableTickets < quantity
-        ) {
-          throw new Error('Not enough tickets available.');
+if (
+  typeof availableTickets !== 'number' ||
+  availableTickets < quantity
+) {
+  throw new Error('Not enough tickets available.');
+}
+
+// Find selected ticket type
+const ticketTypes = eventData['ticketType'] || [];
+
+const selectedTicketIndex = ticketTypes.findIndex(
+  (ticket: any) => ticket.name === selectedTicketType
+);
+
+if (selectedTicketIndex === -1) {
+  throw new Error('Selected ticket type not found.');
+}
+
+const selectedTicket = ticketTypes[selectedTicketIndex];
+
+// Check quantity available for selected ticket type
+const selectedAvailableQuantity = Number(
+  selectedTicket.availableQuantity
+);
+
+if (
+  !Number.isInteger(selectedAvailableQuantity) ||
+  selectedAvailableQuantity < quantity
+) {
+  throw new Error('Not enough tickets available for this ticket type.');
+}
+
+// Get selected ticket price
+const price = Number(selectedTicket.price);
+
+if (!Number.isFinite(price) || price < 0) {
+  throw new Error('Invalid ticket price.');
+}
+
+// Calculate total price
+const totalPrice = price * quantity;
+
+// Update selected ticket type quantity only
+const updatedTicketTypes = ticketTypes.map(
+  (ticket: any, index: number) =>
+    index === selectedTicketIndex
+      ? {
+          ...ticket,
+          availableQuantity: selectedAvailableQuantity - quantity
         }
+      : ticket
+);
 
-        // 3. Find selected ticket type
-        const ticketTypes = eventData['ticketType'] || [];
-
-        // const selectedTicket = ticketTypes.find(
-        //   (ticket: any) => ticket.name === selectedTicketType
-        // );
-
-        // if (!selectedTicket) {
-        //   throw new Error('Selected ticket type not found.');
-        // }
-
-        // Get selected ticket price
-        const price = Number(eventData['price']);
-
-        if (!Number.isFinite(price) || price < 0) {
-          throw new Error('Invalid ticket price.');
-        }
-
-        //  Calculate total price
-        const totalPrice = price * quantity;
 
         //  Create booking
         const booking: Ticket = {
@@ -115,7 +142,7 @@ export class TicketService {
           attendeeId: attendeeId,
           attendeeName: attendeeName,
           eventName: eventData['name'],
-          ticketType: ticketTypes[0]?.name || 'General Admission',
+          ticketType: selectedTicketType,
           quantity: quantity,
           price: price,
           totalPrice: totalPrice,
@@ -134,15 +161,17 @@ export class TicketService {
         transaction.set(bookingRef, booking);
 
         //  Update event statistics
-        transaction.update(eventRef, {
+       transaction.update(eventRef, {
 
-          availableTickets: availableTickets - quantity,
+  ticketType: updatedTicketTypes,
 
-          ticketsSold: currentTicketsSold + quantity,
+  availableTickets: availableTickets - quantity,
 
-          totalRevenue: currentRevenue + totalPrice
+  ticketsSold: currentTicketsSold + quantity,
 
-        });
+  totalRevenue: currentRevenue + totalPrice
+
+});
 
         return bookingRef.id;
 

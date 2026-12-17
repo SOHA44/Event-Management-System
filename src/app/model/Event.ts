@@ -3,6 +3,7 @@ import { Timestamp } from '@angular/fire/firestore';
 export interface TicketType {
     name: string;
     price: number;
+    availableQuantity: number;
 }
 
 export class Event {

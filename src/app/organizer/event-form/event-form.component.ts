@@ -22,7 +22,8 @@ export class EventFormComponent {
   ticketTypes: TicketType[] = [
     {
       name: 'General Admission',
-      price: 0
+      price: 0,
+      availableQuantity: 0
     }
   ];
 
@@ -34,7 +35,8 @@ export class EventFormComponent {
   addTicketType(): void {
     this.ticketTypes.push({
       name: '',
-      price: 0
+      price: 0,
+      availableQuantity: 0
     });
   }
 
@@ -63,7 +65,9 @@ export class EventFormComponent {
       this.ticketTypes.some(ticket =>
         !ticket.name.trim() ||
         !Number.isFinite(Number(ticket.price)) ||
-        Number(ticket.price) < 0
+        Number(ticket.price) < 0||
+        !Number.isInteger(Number(ticket.availableQuantity)) ||
+    Number(ticket.availableQuantity) < 0
       )
     ) {
       alert('Please enter valid ticket names and prices.');
@@ -75,8 +79,14 @@ export class EventFormComponent {
     // Save all ticket types and their prices
     this.event.ticketType = this.ticketTypes.map(ticket => ({
       name: ticket.name.trim(),
-      price: Number(ticket.price)
+      price: Number(ticket.price),
+       availableQuantity: Number(ticket.availableQuantity)
     }));
+    // Calculate total available tickets
+this.event.availableTickets = this.event.ticketType.reduce(
+  (total, ticket) => total + ticket.availableQuantity,
+  0
+);
 
     // Keep the first ticket price for old code compatibility
     this.event.price = this.event.ticketType[0].price;
@@ -129,7 +139,8 @@ export class EventFormComponent {
     this.ticketTypes = [
       {
         name: 'General Admission',
-        price: 0
+        price: 0,
+        availableQuantity: 0
       }
     ];
 

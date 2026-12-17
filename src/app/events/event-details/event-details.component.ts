@@ -26,6 +26,7 @@ export class EventDetailsComponent implements OnDestroy {
   successMessage = '';
 
   quantity = 1;
+  selectedTicketType = '';
 
   private eventId = '';
   private subscription?: Subscription;
@@ -45,6 +46,9 @@ export class EventDetailsComponent implements OnDestroy {
       this.subscription = this.eventService.getEvent(eventId).subscribe({
         next: (event) => {
           this.event = event ?? null;
+          if (this.event?.ticketType?.length) {
+  this.selectedTicketType = this.event.ticketType[0].name;
+}
           this.loading = false;
 
           if (!this.event) {
@@ -62,9 +66,17 @@ export class EventDetailsComponent implements OnDestroy {
     }
   }
 
-  get totalPrice(): number {
-    return this.event ? this.event.price * this.quantity : 0;
-  }
+  get selectedTicket() {
+  return this.event?.ticketType?.find(
+    ticket => ticket.name === this.selectedTicketType
+  );
+}
+
+get totalPrice(): number {
+  return this.selectedTicket
+    ? this.selectedTicket.price * this.quantity
+    : 0;
+}
 
   async bookTickets(): Promise<void> {
 
@@ -76,14 +88,19 @@ export class EventDetailsComponent implements OnDestroy {
       return;
     }
 
-    if (
-      !Number.isInteger(this.quantity) ||
-      this.quantity <= 0 ||
-      this.quantity > this.event.availableTickets
-    ) {
-      this.errorMessage = 'Please enter a valid ticket quantity.';
-      return;
-    }
+  if (!this.selectedTicket) {
+  this.errorMessage = 'Please select a ticket type.';
+  return;
+}
+
+if (
+  !Number.isInteger(this.quantity) ||
+  this.quantity <= 0 ||
+  this.quantity > this.selectedTicket.availableQuantity
+) {
+  this.errorMessage = 'Please enter a valid ticket quantity.';
+  return;
+}
 
     this.bookingLoading = true;
 
@@ -104,7 +121,8 @@ export class EventDetailsComponent implements OnDestroy {
         this.eventId,
         currentUser.uid,
         attendeeName,
-        this.quantity
+        this.quantity,
+        this.selectedTicketType
       );
 
       // this.event.availableTickets -= this.quantity;

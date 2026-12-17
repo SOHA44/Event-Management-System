@@ -66,13 +66,17 @@ export class EditEventsComponent implements OnInit, OnDestroy {
         // Load existing ticket types
 
         this.ticketTypes = event.ticketType?.length
-          ? event.ticketType.map(ticket => ({ ...ticket }))
-          : [
-              {
-                name: 'General Admission',
-                price: event.price || 0
-              }
-            ];
+  ? event.ticketType.map(ticket => ({
+      ...ticket,
+      availableQuantity: ticket.availableQuantity ?? 0
+    }))
+  : [
+      {
+        name: 'General Admission',
+        price: event.price || 0,
+        availableQuantity: event.availableTickets || 0
+      }
+    ];
 
         this.eventDateInput = this.toDateInputValue(event.date.toDate());
 
@@ -102,7 +106,8 @@ export class EditEventsComponent implements OnInit, OnDestroy {
 
       name: '',
 
-      price: 0
+      price: 0,
+      availableQuantity: 0
 
     });
 
@@ -165,13 +170,11 @@ export class EditEventsComponent implements OnInit, OnDestroy {
 
     // Update ticket types and prices
 
-    this.event.ticketType = this.ticketTypes.map(ticket => ({
-
-      name: ticket.name.trim(),
-
-      price: Number(ticket.price)
-
-    }));
+ this.event.ticketType = this.ticketTypes.map(ticket => ({
+  name: ticket.name,
+  price: Number(ticket.price),
+  availableQuantity: Number(ticket.availableQuantity)
+}));
 
     // Keep old price property for compatibility
 
