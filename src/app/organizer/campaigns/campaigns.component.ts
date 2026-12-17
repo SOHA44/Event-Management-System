@@ -104,10 +104,8 @@ export class CampaignsComponent implements OnInit, OnDestroy {
 
     this.eventsSubscription?.unsubscribe();
     this.eventsSubscription = this.eventService.getEvents().subscribe((value) => {
-      //##############################################################################
-      // TODO: after the event form saves organizerId, keep only e.organizerId === uid
-      //##############################################################################
-      this.myEvents = value.filter((e) => e.organizerId === uid || !e.organizerId);
+      
+      this.myEvents = value.filter((e) => e.organizerId === uid);
 
       // event categories are added to the list too
       const eventCategories = this.myEvents.map((e) => e.category);

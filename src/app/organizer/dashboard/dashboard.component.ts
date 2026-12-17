@@ -1,7 +1,7 @@
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription,map, of, switchMap } from 'rxjs';
 import {AuthService} from '../../core/services/auth.service';
 import { EventService } from '../../core/services/event.service';
 import { Event } from '../../model/Event';
@@ -47,8 +47,12 @@ export class DashboardComponent  implements OnInit, OnDestroy {
     this.loading = true;
     this.errorMessage = '';
 
-    this.eventsSubscription = this.eventService
-      .getEvents()
+    this.eventsSubscription = this.authService.currentUser$
+      .pipe(
+        switchMap((user) =>
+          user ? this.eventService.getEvents().pipe(map((data) => data.filter((e) => e.organizerId === user.uid))) : of([])
+        )
+      )
       .subscribe({
 
         next: (data) => {

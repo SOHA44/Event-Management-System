@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
 import { EventService } from '../../core/services/event.service';
 import { Event, TicketType } from '../../model/Event';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-event-form',
@@ -24,7 +26,10 @@ export class EventFormComponent {
     }
   ];
 
-  constructor(private eventService: EventService) {}
+  constructor(
+    private eventService: EventService,
+    private authService: AuthService
+  ) {}
 
   addTicketType(): void {
     this.ticketTypes.push({
@@ -39,7 +44,7 @@ export class EventFormComponent {
     }
   }
 
-  createEvent(): void {
+  async createEvent(): Promise<void> {
 
     if (this.saving) {
       return;
@@ -75,6 +80,16 @@ export class EventFormComponent {
 
     // Keep the first ticket price for old code compatibility
     this.event.price = this.event.ticketType[0].price;
+
+    // the event belongs to the logged-in organizer
+    const currentUser = await firstValueFrom(this.authService.currentUser$);
+
+    if (!currentUser) {
+      alert('Please log in as an organizer first.');
+      return;
+    }
+
+    this.event.organizerId = currentUser.uid;
 
     this.saving = true;
 
