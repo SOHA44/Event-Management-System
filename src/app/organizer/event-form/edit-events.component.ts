@@ -230,25 +230,23 @@ export class EditEventsComponent implements OnInit, OnDestroy {
 
   private createEmptyEvent(): Event {
 
-    return new Event(
-
-      '',
-      '',
-      '',
-      '',
-      Timestamp.fromDate(new Date()),
-      '',
-      '',
-      '',
-      0,
-      0,
-      '',
-      [],
-      'Pending',
-      0,
-      0
-
-    );
+    return {
+    id: '',
+    organizerId: '',
+    name: '',
+    description: '',
+    date: Timestamp.fromDate(new Date()),
+    time: '',
+    location: '',
+    imageUrl: '',
+   price: 0,
+   availableTickets: 0,
+   category: '',
+   ticketType: [],
+   status: 'Pending',
+   ticketsSold: 0,
+   totalRevenue: 0,
+};
 
   }
 

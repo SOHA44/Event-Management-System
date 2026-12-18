@@ -6,25 +6,24 @@ export interface TicketType {
     availableQuantity: number;
 }
 
-export class Event {
-    constructor(
-        public id: string,
-        public organizerId: string,
-        public name: string,
-        public description: string,
-        public date: Timestamp,
-        public time: string,
-        public location: string,
-        public imageUrl: string,
-        public price: number,
-        public availableTickets: number,
-        public category: string,
-        public ticketType: TicketType[],
-        public status: string,
-        public ticketsSold: number,
-        public totalRevenue: number,
-        public updatedAt?: Timestamp
-    ) { }
-}
 
-export type Events = Event;
+
+
+export interface Event {
+    id: string,
+    organizerId: string,
+    name: string,
+    description: string,
+    date: Timestamp,
+    time: string,
+    location: string,
+    imageUrl: string,
+    price: number,
+    availableTickets: number,
+    category: string,
+    ticketType: TicketType[],
+    status: string,
+    ticketsSold: number,
+    totalRevenue: number,
+    updatedAt?: Timestamp
+}

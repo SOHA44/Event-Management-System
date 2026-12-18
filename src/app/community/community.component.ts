@@ -10,7 +10,7 @@ import { AuthService } from '../core/services/auth.service';
 import { UserService } from '../core/services/user.service';
 import { DiscussionService } from '../core/services/discussion.service';
 import { ConnectionService } from '../core/services/connection.service';
-import { Events } from '../model/Event';
+import { Event } from '../model/Event';
 import { EventService } from '../core/services/event.service';
 
 @Component({
@@ -29,10 +29,10 @@ export class CommunityComponent implements OnInit, OnDestroy {
   topicTitle: string = 'General';
   messages: Message[] = [];
   threads: Thread[] = [];
-  events: Events[] = [];
+  events: Event[] = [];
   selectedEventId: string = '';
   activeCategory: string = 'General';
-  categoryEvents: Events[] = [];
+  categoryEvents: Event[] = [];
   replyingTo: Message | null = null;
   messageForm: FormGroup;
   posting: boolean = false;
@@ -142,7 +142,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   // open the discussion of one event inside the active category
-  selectEvent(event: Events) {
+  selectEvent(event: Event) {
     this.selectedEventId = event.id || '';
     this.selectedTopic = 'event:' + event.id;
     this.topicTitle = event.name;

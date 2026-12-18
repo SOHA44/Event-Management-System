@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
-import { Events } from '../../model/Event';
+import { Event } from '../../model/Event';
 import { Subscription } from 'rxjs';
 import { EventService } from '../../core/services/event.service';
+
 
 @Component({
   selector: 'app-home',
@@ -11,7 +12,7 @@ import { EventService } from '../../core/services/event.service';
 })
 export class HomeComponent {
 
-  events: Events[] = [];
+  events: Event[] = [];
   subscription: Subscription;
 
   constructor(private eventService: EventService) {
@@ -24,11 +25,13 @@ export class HomeComponent {
 
   searchname = '';
 
-  get latestEvents(): Events[] {
+  get latestEvents(): Event[] {
     return [...this.events]
       .sort((a, b) => b.date.toDate().getTime() - a.date.toDate().getTime())
       .slice(0, 4);
   }
+
+
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();

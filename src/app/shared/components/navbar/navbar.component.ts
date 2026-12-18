@@ -18,6 +18,7 @@ export class NavbarComponent implements OnDestroy {
   accountMenuOpen = false;
 
   isAttendee = false;
+  isOrganizer = false;
 
   private userSubscription?: Subscription;
 
@@ -29,19 +30,22 @@ export class NavbarComponent implements OnDestroy {
     this.currentUser$ = this.authService.currentUser$;
 
     this.userSubscription = this.currentUser$.subscribe(async (user) => {
-      if (!user) {
-        this.isAttendee = false;
-        return;
-      }
+  if (!user) {
+    this.isAttendee = false;
+    this.isOrganizer = false;
+    return;
+  }
 
-      try {
-        const profile = await this.userService.getUserProfile(user.uid);
-        this.isAttendee = profile?.role === 'Attendee';
-      } catch (error) {
-        console.error('Could not load user role:', error);
-        this.isAttendee = false;
-      }
-    });
+  try {
+    const profile = await this.userService.getUserProfile(user.uid);
+    this.isAttendee = profile?.role === 'Attendee';
+    this.isOrganizer = profile?.role === 'Organizer';
+  } catch (error) {
+    console.error('Could not load user role:', error);
+    this.isAttendee = false;
+    this.isOrganizer = false;
+  }
+});
   }
 
   toggleAccountMenu(): void {

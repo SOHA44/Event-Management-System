@@ -7,7 +7,7 @@ import { EventService } from '../../core/services/event.service';
 import { AuthService } from '../../core/services/auth.service';
 import { TicketService } from '../../core/services/ticket.service';
 
-import { Events } from '../../model/Event';
+import { Event } from '../../model/Event';
 
 @Component({
   selector: 'app-event-details',
@@ -17,7 +17,7 @@ import { Events } from '../../model/Event';
 })
 export class EventDetailsComponent implements OnDestroy {
 
-  event: Events | null = null;
+  event: Event | null = null;
 
   loading = true;
   bookingLoading = false;

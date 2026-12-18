@@ -1,7 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EventService } from '../../core/services/event.service';
-import { Events } from '../../model/Event';
+import type { Event, TicketType } from '../../model/Event';
 import { ActivatedRoute } from '@angular/router';
 import { categories } from '../../core/categories';
 
@@ -13,7 +13,7 @@ import { categories } from '../../core/categories';
 })
 export class EventListComponent implements OnDestroy {
 
-  events: Events[] = [];
+  events: Event[] = [];
   subscription: Subscription;
 
   searchname = '';
@@ -42,7 +42,7 @@ export class EventListComponent implements OnDestroy {
   }
 
 
-  get filteredEvents(): Events[] {
+  get filteredEvents(): Event[] {
 
     const name = this.searchname.trim().toLowerCase();
     const location = this.selectedLocation.trim().toLowerCase();
@@ -61,7 +61,9 @@ export class EventListComponent implements OnDestroy {
 
       const matchesDate = !this.selectedDate || localDate === this.selectedDate;
 
+
       return (
+        event.status !== 'Past' &&
         matchesSearch &&
         matchesCategory &&
         matchesLocation &&

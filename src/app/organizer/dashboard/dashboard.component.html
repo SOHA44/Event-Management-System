@@ -30,6 +30,11 @@
         Settings
       </a>
 
+      <a routerLink="/organizer/campaigns" class="nav-link">
+        <span>⚙</span>
+        campaigns
+      </a>
+
     </nav>
 
     <div class="sidebar-bottom">
@@ -173,8 +178,7 @@
 
       <!-- EMPTY STATE -->
 
-      <div class="empty-state"
-           *ngIf="!loading && !errorMessage && events.length === 0">
+      <div class="empty-state" *ngIf="!loading && !errorMessage && events.length === 0">
 
         <div class="empty-icon">▦</div>
 
@@ -193,142 +197,130 @@
 
       <!-- EVENTS TABLE -->
 
-      <div class="table-wrapper"
-           *ngIf="!loading && !errorMessage && events.length > 0">
+      <div class="table-wrapper" *ngIf="!loading && !errorMessage && events.length > 0">
 
         <table>
 
-      <thead>
-  <tr>
-    <th>EVENT</th>
-    <th>CATEGORY</th>
-    <th>DATE</th>
-    <th>LOCATION</th>
-    <th>TICKETS SOLD</th>
-    <th>REVENUE</th>
-    <th>RATING</th>
-    <th>TICKET TYPES</th>
-    <th>STATUS</th>
-    <th>ACTIONS</th>
-  </tr>
-</thead>
+          <thead>
+            <tr>
+              <th>EVENT</th>
+              <th>CATEGORY</th>
+              <th>DATE</th>
+              <th>LOCATION</th>
+              <th>TICKETS SOLD</th>
+              <th>REVENUE</th>
+              <th>RATING</th>
+              <th>TICKET TYPES</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
 
-<tbody>
+          <tbody>
 
-  <tr *ngFor="let event of events">
+            <tr *ngFor="let event of events">
 
-    <!-- EVENT -->
+              <!-- EVENT -->
 
-    <td>
-      <div class="event-info">
+              <td>
+                <div class="event-info">
 
-        <img
-          *ngIf="event.imageUrl"
-          [src]="event.imageUrl"
-          alt="Event image">
+                  <img *ngIf="event.imageUrl" [src]="event.imageUrl" alt="Event image">
 
-        <div class="image-placeholder" *ngIf="!event.imageUrl">
-          E
-        </div>
+                  <div class="image-placeholder" *ngIf="!event.imageUrl">
+                    E
+                  </div>
 
-        <span>{{ event.name }}</span>
+                  <span>{{ event.name }}</span>
 
-      </div>
-    </td>
+                </div>
+              </td>
 
-    <!-- CATEGORY -->
+              <!-- CATEGORY -->
 
-    <td>{{ event.category }}</td>
+              <td>{{ event.category }}</td>
 
-    <!-- DATE -->
+              <!-- DATE -->
 
-    <td>{{ event.date.toDate() | date:'mediumDate' }}</td>
+              <td>{{ event.date.toDate() | date:'mediumDate' }}</td>
 
-    <!-- LOCATION -->
+              <!-- LOCATION -->
 
-    <td>{{ event.location }}</td>
+              <td>{{ event.location }}</td>
 
-    <!-- TICKETS SOLD -->
+              <!-- TICKETS SOLD -->
 
-    <td>
-      <span class="event-stat">
-        {{ event.ticketsSold || 0 }}
-      </span>
-    </td>
+              <td>
+                <span class="event-stat">
+                  {{ event.ticketsSold || 0 }}
+                </span>
+              </td>
 
-    <!-- REVENUE -->
+              <!-- REVENUE -->
 
-    <td>
-      <span class="revenue">
-        {{ event.totalRevenue || 0 }} EGP
-      </span>
-    </td>
+              <td>
+                <span class="revenue">
+                  {{ event.totalRevenue || 0 }} EGP
+                </span>
+              </td>
 
-    <!-- RATING -->
+              <!-- RATING -->
 
-    <td>
-      <span *ngIf="getEventRating(event.id).count > 0; else noRating">
-        ★ {{ getEventRating(event.id).avg | number:'1.1-1' }}
-        ({{ getEventRating(event.id).count }})
-      </span>
-      <ng-template #noRating>—</ng-template>
-    </td>
+              <td>
+                <span *ngIf="getEventRating(event.id).count > 0; else noRating">
+                  ★ {{ getEventRating(event.id).avg | number:'1.1-1' }}
+                  ({{ getEventRating(event.id).count }})
+                </span>
+                <ng-template #noRating>—</ng-template>
+              </td>
 
-    <!-- TICKET TYPES -->
+              <!-- TICKET TYPES -->
 
-    <td>
-      <div class="ticket-list">
+              <td>
+                <div class="ticket-list">
 
-        <span
-          class="ticket-badge"
-          *ngFor="let ticket of event.ticketType">
+                  <span class="ticket-badge" *ngFor="let ticket of event.ticketType">
 
-          {{ ticket.name }} - {{ ticket.price }} EGP
+                    {{ ticket.name }} - {{ ticket.price }} EGP
 
-        </span>
+                  </span>
 
-      </div>
-    </td>
+                </div>
+              </td>
 
-    <!-- STATUS -->
+              <!-- STATUS -->
 
-    <td>
-      <span
-        class="status"
-        [class.completed]="getEventStatus(event) === 'Past'">
+              <td>
+                <span class="status" [class.completed]="getEventStatus(event) === 'Past'">
 
-        {{ getEventStatus(event) }}
+                  {{ getEventStatus(event) }}
 
-      </span>
-    </td>
+                </span>
+              </td>
 
-    <!-- ACTIONS -->
+              <!-- ACTIONS -->
 
-    <td>
-      <div class="actions">
+              <td>
+                <div class="actions">
 
-        <button
-          class="edit-btn"
-          (click)="editEvent(event.id!)">
+                  <button class="edit-btn" (click)="editEvent(event.id!)">
 
-          Edit
+                    Edit
 
-        </button>
+                  </button>
 
-        <button
-          class="delete-btn"
-          (click)="deleteEvent(event.id!)">
+                  <button class="delete-btn" (click)="deleteEvent(event.id!)">
 
-          Delete
+                    Delete
 
-        </button>
+                  </button>
 
-      </div>
-    </td>
+                </div>
+              </td>
 
-  </tr>
+            </tr>
 
-</tbody>
+          </tbody>
 
         </table>
 

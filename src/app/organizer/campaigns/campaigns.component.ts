@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subscription, of, switchMap } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { Campaign } from '../../Interface/campaign';
-import { Events } from '../../model/Event';
+import { Event } from '../../model/Event';
 import { User } from '../../model/User';
 import { categories } from '../../core/categories';
 import { AuthService } from '../../core/services/auth.service';
@@ -23,7 +23,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
   categoryOptions: string[] = categories;
   currentUser: User | null = null;
   checkedUser: boolean = false;
-  myEvents: Events[] = [];
+  myEvents: Event[] = [];
   recipients: User[] = [];
   campaigns: Campaign[] = [];
   sending: boolean = false;
