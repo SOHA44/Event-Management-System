@@ -16,6 +16,7 @@ import { CommunityComponent } from './community/community.component';
 import { ProfileComponent } from './profile/profile.component';
 import { EditProfileComponent } from './profile/edit-profile/edit-profile';
 import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password';
+import { organizerGuard } from './core/guards/organizer.guard';
 
 const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
@@ -24,10 +25,10 @@ const routes: Routes = [
   { path: 'events', component: EventListComponent },
   { path: 'events/:id', component: EventDetailsComponent },
   { path: 'my-events', component: MyEventsComponent },
-  { path: 'organizer', component: DashboardComponent },
-  { path: 'organizer/newevent', component: EventFormComponent },
-  { path: 'organizer/edit/:id', component: EditEventsComponent },
-  { path: 'organizer/campaigns', component: CampaignsComponent },
+  { path: 'organizer', component: DashboardComponent, canActivate: [organizerGuard] },
+  { path: 'organizer/newevent', component: EventFormComponent, canActivate: [organizerGuard] },
+  { path: 'organizer/edit/:id', component: EditEventsComponent, canActivate: [organizerGuard] },
+  { path: 'organizer/campaigns', component: CampaignsComponent, canActivate: [organizerGuard] },
   { path: 'community', component: CommunityComponent },
   { path: 'profile', component: ProfileComponent },
   {path: 'profile/edit', component: EditProfileComponent},
