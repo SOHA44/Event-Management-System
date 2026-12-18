@@ -12,6 +12,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { UserService } from '../../core/services/user.service';
 import { UserRole } from '../../model/User';
 import { categories } from '../../core/categories';
+import { EmailService } from '../../core/services/email.service';
+import { organizerConfig } from '../../core/organizer.config';
 
 @Component({
   selector: 'app-register',
@@ -28,10 +30,23 @@ export class RegisterComponent {
   showPassword = false;
   categoryOptions: string[] = categories;
   showConfirmPassword = false;
+
+// send email 
+  organizerDomain: string = organizerConfig.emailDomain;
+  codeSent: boolean = false;
+  sendingCode: boolean = false;
+  codeMessage: string = '';
+  codeError: string = '';
+
+  private sentCode: string = '';
+  private codeEmail: string = '';
+  private codeExpiresAt: number = 0;
+
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private userService: UserService,
+    private emailService: EmailService,
     private router: Router
   ) {
 
@@ -55,6 +70,8 @@ export class RegisterComponent {
         role: ['Attendee' as UserRole, Validators.required],
 
         interests: [[] as string[]],
+
+        organizerCode: [''],
 
         password: ['', [
           Validators.required,
@@ -105,6 +122,82 @@ export class RegisterComponent {
     this.registerForm.patchValue({ interests: updated });
   }
 
+
+  isUniversityEmail(email: string): boolean {
+    return email.trim().toLowerCase().endsWith(this.organizerDomain);
+  }
+
+  // sends a 6-digit code
+  async sendCode(): Promise<void> {
+    this.codeError = '';
+    this.codeMessage = '';
+
+    const emailControl = this.registerForm.get('email');
+    const email = (emailControl?.value || '').trim().toLowerCase();
+
+    if (emailControl?.invalid || !this.isUniversityEmail(email)) {
+      emailControl?.markAsTouched();
+      this.codeError = 'Organizers must use an email that ends with ' + this.organizerDomain;
+      return;
+    }
+
+    // random number
+    const randomNumber = crypto.getRandomValues(new Uint32Array(1))[0];
+    this.sentCode = String(100000 + (randomNumber % 900000));
+    this.codeEmail = email;
+    this.codeExpiresAt = Date.now() + organizerConfig.codeMinutes * 60 * 1000;
+
+    this.sendingCode = true;
+
+    try {
+      await this.emailService.sendEmail({
+        to_email: email,
+        to_name: this.registerForm.value.fullName || 'there',
+        from_name: 'Eventify Team',
+        subject: 'Your Eventify organizer code',
+        message:
+          'Your verification code is ' + this.sentCode +
+          '. It expires in ' + organizerConfig.codeMinutes + ' minutes.',
+        event_name: 'Organizer registration',
+      });
+
+      this.codeSent = true;
+      this.codeMessage = 'We sent a code to ' + email;
+    } catch (error) {
+      console.error('Could not send the code', error);
+      this.sentCode = '';
+      this.codeError = 'Could not send the code, please try again.';
+    } finally {
+      this.sendingCode = false;
+    }
+  }
+
+  verifyOrganizer(email: string, code: string): boolean {
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!this.isUniversityEmail(cleanEmail)) {
+      this.errorMessage = 'Organizers must register with an email that ends with ' + this.organizerDomain;
+      return false;
+    }
+
+    if (!this.sentCode || cleanEmail !== this.codeEmail) {
+      this.errorMessage = 'Please request a verification code for this email first.';
+      return false;
+    }
+
+    if (Date.now() > this.codeExpiresAt) {
+      this.errorMessage = 'The code has expired, please request a new one.';
+      return false;
+    }
+
+    if (code.trim() !== this.sentCode) {
+      this.errorMessage = 'The verification code is not correct.';
+      return false;
+    }
+
+    return true;
+  }
+
   // Register a new account
   async onSubmit(): Promise<void> {
 
@@ -113,6 +206,16 @@ export class RegisterComponent {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
+    }
+
+    
+    if (this.registerForm.value.role === 'Organizer') {
+      const organizerEmail = this.registerForm.value.email || '';
+      const organizerCode = this.registerForm.value.organizerCode || '';
+
+      if (!this.verifyOrganizer(organizerEmail, organizerCode)) {
+        return;
+      }
     }
 
     this.loading = true;

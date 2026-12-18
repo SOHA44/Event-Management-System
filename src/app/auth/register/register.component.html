@@ -127,6 +127,35 @@
           </select>
         </div>
 
+        <!-- Organizer verification -->
+        <div class="form-group" *ngIf="registerForm.value.role === 'Organizer'">
+          <label for="organizerCode">Organizer verification</label>
+          <small class="hint">
+            Organizers must use an email that ends with {{ organizerDomain }}.
+            We will send a verification code to it
+          </small>
+
+          <div class="code-row">
+            <input
+              id="organizerCode"
+              type="text"
+              formControlName="organizerCode"
+              placeholder="6-digit code"
+              maxlength="6"
+            />
+            <button
+              type="button"
+              class="send-code-button"
+              [disabled]="sendingCode"
+              (click)="sendCode()">
+              {{ sendingCode ? 'Sending...' : (codeSent ? 'Resend code' : 'Send code') }}
+            </button>
+          </div>
+
+          <small class="success-note" *ngIf="codeMessage">{{ codeMessage }}</small>
+          <small class="error-message" *ngIf="codeError">{{ codeError }}</small>
+        </div>
+
         <!-- Interests (attendees only) -->
         <div class="form-group" *ngIf="registerForm.value.role === 'Attendee'">
           <label>Your Interests</label>

@@ -402,6 +402,7 @@
     font-size: 25px;
   }
 }
+
 /* Password Visibility */
 .password-wrapper {
   position: relative;
@@ -458,4 +459,35 @@
   color: #fff;
   background: #7456e8;
   border-color: #7456e8;
+}
+
+
+.code-row {
+  display: flex;
+  gap: 10px;
+}
+
+.code-row input {
+  flex: 1;
+}
+
+.send-code-button {
+  padding: 0 18px;
+  font-weight: 600;
+  color: #7456e8;
+  background: #efebfd;
+  border: 1px solid #d9d2f7;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.send-code-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.success-note {
+  color: #15803d;
+  font-size: 12px;
 }
