@@ -206,6 +206,7 @@
     <th>LOCATION</th>
     <th>TICKETS SOLD</th>
     <th>REVENUE</th>
+    <th>RATING</th>
     <th>TICKET TYPES</th>
     <th>STATUS</th>
     <th>ACTIONS</th>
@@ -263,6 +264,16 @@
       </span>
     </td>
 
+    <!-- RATING -->
+
+    <td>
+      <span *ngIf="getEventRating(event.id).count > 0; else noRating">
+        ★ {{ getEventRating(event.id).avg | number:'1.1-1' }}
+        ({{ getEventRating(event.id).count }})
+      </span>
+      <ng-template #noRating>—</ng-template>
+    </td>
+
     <!-- TICKET TYPES -->
 
     <td>
@@ -284,7 +295,7 @@
     <td>
       <span
         class="status"
-        [class.completed]="getEventStatus(event) === 'Completed'">
+        [class.completed]="getEventStatus(event) === 'Past'">
 
         {{ getEventStatus(event) }}
 
@@ -320,6 +331,62 @@
 </tbody>
 
         </table>
+
+      </div>
+
+    </section>
+
+    <!-- ATTENDEE REVIEWS (one block per event) -->
+
+    <section class="events-section reviews-section" *ngIf="!loading && !errorMessage && events.length > 0">
+
+      <div class="section-header">
+        <div>
+          <h2>Attendee Reviews</h2>
+          <p>
+            Reviews for each of your events
+            <span *ngIf="reviews.length > 0">
+              · {{ reviews.length }} in total, average ★ {{ averageRating | number:'1.1-1' }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="event-reviews" *ngFor="let event of events">
+
+        <div class="event-reviews-header" (click)="toggleEventReviews(event.id)">
+          <div>
+            <strong>{{ event.name }}</strong>
+            <span class="event-reviews-meta" *ngIf="getEventRating(event.id).count > 0">
+              ★ {{ getEventRating(event.id).avg | number:'1.1-1' }}
+              · {{ getEventRating(event.id).count }} review(s)
+            </span>
+            <span class="event-reviews-meta" *ngIf="getEventRating(event.id).count === 0">
+              No reviews yet
+            </span>
+          </div>
+          <span class="toggle">{{ expandedReviewEvents[event.id] ? '▲' : '▼' }}</span>
+        </div>
+
+        <div class="event-reviews-body" *ngIf="expandedReviewEvents[event.id]">
+          <p class="review-empty" *ngIf="getEventRating(event.id).count === 0">
+            Nobody has reviewed this event yet.
+          </p>
+
+          <div class="review-item" *ngFor="let review of getEventReviews(event.id)">
+            <div class="review-top">
+              <strong>{{ review.attendeeName }}</strong>
+              <span class="review-stars">
+                <span *ngFor="let s of [1,2,3,4,5]" [class.on]="s <= review.rating">★</span>
+              </span>
+            </div>
+            <div class="review-event">{{ review.createdAt.toDate() | date:'mediumDate' }}</div>
+            <p *ngIf="review.comment">{{ review.comment }}</p>
+            <p class="review-suggestion" *ngIf="review.suggestions">
+              <strong>Suggestion:</strong> {{ review.suggestions }}
+            </p>
+          </div>
+        </div>
 
       </div>
 

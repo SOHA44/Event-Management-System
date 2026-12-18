@@ -9,6 +9,7 @@ import {
   doc,
   Firestore,
   updateDoc,
+  Timestamp,
 } from '@angular/fire/firestore';
 import { Event } from '../../model/Event';
 @Injectable({
@@ -76,9 +77,18 @@ export class EventService {
         category: event.category,
         ticketType: event.ticketType,
         status: event.status,
+        updatedAt: Timestamp.now(),
       });
     });
   }
+
+  // Changes only the status (does not touch updatedAt)
+updateEventStatus(id: string, status: string): Promise<void> {
+  return this.inInjectionContext(() => {
+    const eventDocument = doc(this.firestore, 'Events', id);
+    return updateDoc(eventDocument, { status });
+  });
+}
 
   // DELETE EVENT
   deleteEvent(id: string) {

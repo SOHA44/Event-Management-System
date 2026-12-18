@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { UserService } from '../../../core/services/user.service';
 
 @Component({
   selector: 'app-navbar',
@@ -9,17 +11,37 @@ import { AuthService } from '../../../core/services/auth.service';
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnDestroy {
 
   currentUser$;
 
   accountMenuOpen = false;
 
+  isAttendee = false;
+
+  private userSubscription?: Subscription;
+
   constructor(
     private authService: AuthService,
+    private userService: UserService,
     private router: Router
   ) {
     this.currentUser$ = this.authService.currentUser$;
+
+    this.userSubscription = this.currentUser$.subscribe(async (user) => {
+      if (!user) {
+        this.isAttendee = false;
+        return;
+      }
+
+      try {
+        const profile = await this.userService.getUserProfile(user.uid);
+        this.isAttendee = profile?.role === 'Attendee';
+      } catch (error) {
+        console.error('Could not load user role:', error);
+        this.isAttendee = false;
+      }
+    });
   }
 
   toggleAccountMenu(): void {
@@ -34,5 +56,9 @@ export class NavbarComponent {
     } catch (error) {
       console.error('Logout failed:', error);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
   }
 }

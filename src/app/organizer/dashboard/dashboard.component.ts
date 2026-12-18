@@ -1,11 +1,12 @@
-
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription,map, of, switchMap } from 'rxjs';
-import {AuthService} from '../../core/services/auth.service';
+import { Subscription, map, of, switchMap } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
 import { EventService } from '../../core/services/event.service';
 import { Event } from '../../model/Event';
 import { UserService } from '../../core/services/user.service';
+import { ReviewService } from '../../core/services/review.service';
+import { Review } from '../../Interface/review';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,7 +14,7 @@ import { UserService } from '../../core/services/user.service';
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
-export class DashboardComponent  implements OnInit, OnDestroy {
+export class DashboardComponent implements OnInit, OnDestroy {
 
   organizerName = '';
   events: Event[] = [];
@@ -26,19 +27,25 @@ export class DashboardComponent  implements OnInit, OnDestroy {
   loading = true;
   errorMessage = '';
 
+  reviews: Review[] = [];
+  expandedReviewEvents: Record<string, boolean> = {};
+  averageRating = 0;
+
   private eventsSubscription?: Subscription;
+  private reviewsSubscription?: Subscription;
 
   constructor(
     private eventService: EventService,
     private router: Router,
     private authService: AuthService,
-    private userService: UserService
+    private userService: UserService,
+    private reviewService: ReviewService
   ) {}
 
   // Initialize dashboard
   ngOnInit(): void {
     this.loadEvents();
-     this.loadOrganizerName();
+    this.loadOrganizerName();
   }
 
   // Load events from Firebase
@@ -50,7 +57,11 @@ export class DashboardComponent  implements OnInit, OnDestroy {
     this.eventsSubscription = this.authService.currentUser$
       .pipe(
         switchMap((user) =>
-          user ? this.eventService.getEvents().pipe(map((data) => data.filter((e) => e.organizerId === user.uid))) : of([])
+          user
+            ? this.eventService
+                .getEvents()
+                .pipe(map((data) => data.filter((e) => e.organizerId === user.uid)))
+            : of([])
         )
       )
       .subscribe({
@@ -60,6 +71,8 @@ export class DashboardComponent  implements OnInit, OnDestroy {
           this.events = data;
 
           this.calculateStatistics();
+          this.loadReviews();
+          this.syncPastEvents();
 
           this.loading = false;
         },
@@ -68,63 +81,100 @@ export class DashboardComponent  implements OnInit, OnDestroy {
 
           console.error('Error loading events:', error);
 
-          this.errorMessage =
-            'Unable to load events. Please try again.';
+          this.errorMessage = 'Unable to load events. Please try again.';
 
           this.loading = false;
         }
 
       });
   }
-// Load organizer name from Firebase
-loadOrganizerName(): void {
+
+  // Load attendee reviews for this organizer's events
+  loadReviews(): void {
+    this.reviewsSubscription?.unsubscribe();
+
+    const ids = this.events.map((e) => e.id);
+
+    this.reviewsSubscription = this.reviewService
+      .getReviewsByEvents(ids)
+      .subscribe({
+        next: (reviews) => {
+          this.reviews = reviews;
+          this.averageRating = reviews.length
+            ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+            : 0;
+        },
+        error: (error) => console.error('Error loading reviews:', error),
+      });
+  }
+
+  getEventReviews(eventId: string): Review[] {
+    return this.reviews.filter((r) => r.eventId === eventId);
+  }
+
+  toggleEventReviews(eventId: string): void {
+    this.expandedReviewEvents[eventId] = !this.expandedReviewEvents[eventId];
+  }
+
+  // Average rating / count for one event (shown in the events table)
+  getEventRating(eventId: string): { avg: number; count: number } {
+    const list = this.reviews.filter((r) => r.eventId === eventId);
+    const avg = list.length
+      ? list.reduce((sum, r) => sum + r.rating, 0) / list.length
+      : 0;
+    return { avg, count: list.length };
+  }
+
+  // Load organizer name from Firebase
+  loadOrganizerName(): void {
 
     this.authService.currentUser$.subscribe(async (user) => {
 
-    if (user) {
+      if (user) {
 
-      const name = await this.userService.getUserById(user.uid);
+        const name = await this.userService.getUserById(user.uid);
 
-      this.organizerName = name || 'Organizer';
+        this.organizerName = name || 'Organizer';
 
-    }
+      }
 
-  });
+    });
 
-}
- // Calculate dashboard statistics
-calculateStatistics(): void {
+  }
 
-  this.totalEvents = this.events.length;
+  // Calculate dashboard statistics
+  calculateStatistics(): void {
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+    this.totalEvents = this.events.length;
 
-  this.upcomingEvents = this.events.filter(event => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    const eventDate = event.date.toDate();
-    eventDate.setHours(0, 0, 0, 0);
+    this.upcomingEvents = this.events.filter(event => {
 
-    return eventDate >= today;
+      const eventDate = event.date.toDate();
+      eventDate.setHours(0, 0, 0, 0);
 
-  }).length;
+      return eventDate >= today;
 
-  // Total Tickets Sold
-  this.ticketsSold = this.events.reduce((total, event) => {
+    }).length;
 
-    return total + (Number(event.ticketsSold) || 0);
+    // Total Tickets Sold
+    this.ticketsSold = this.events.reduce((total, event) => {
 
-  }, 0);
+      return total + (Number(event.ticketsSold) || 0);
 
-  // Total Revenue
-  this.totalRevenue = this.events.reduce((total, event) => {
+    }, 0);
 
-    return total + (Number(event.totalRevenue) || 0);
+    // Total Revenue
+    this.totalRevenue = this.events.reduce((total, event) => {
 
-  }, 0);
+      return total + (Number(event.totalRevenue) || 0);
 
-}
- 
+    }, 0);
+
+  }
+
   createNewEvent(): void {
 
     this.router.navigate(['/organizer/newevent']);
@@ -177,16 +227,33 @@ calculateStatistics(): void {
     eventDate.setHours(0, 0, 0, 0);
 
     if (eventDate < today) {
-      return 'Completed';
+      return 'Past';
     }
 
     return 'Upcoming';
+  }
+
+  // Saves "Past" in Firestore for events whose date has passed
+  private syncPastEvents(): void {
+    for (const event of this.events) {
+      const status = (event.status || '').toLowerCase();
+
+      const isPastDate = this.getEventStatus(event) === 'Past';
+      const needsUpdate = status !== 'past' && status !== 'cancelled';
+
+      if (isPastDate && needsUpdate) {
+        this.eventService
+          .updateEventStatus(event.id, 'Past')
+          .catch((error) => console.error('Status update failed:', error));
+      }
+    }
   }
 
   // Unsubscribe when component is destroyed
   ngOnDestroy(): void {
 
     this.eventsSubscription?.unsubscribe();
+    this.reviewsSubscription?.unsubscribe();
 
   }
 

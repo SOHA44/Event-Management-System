@@ -1,1 +1,210 @@
-<p>my-events works!</p>
+<div class="page-wrapper">
+
+  <header class="page-header">
+    <h1>My Events</h1>
+    <p>Your registered events, tickets, reminders and reviews.</p>
+  </header>
+
+  <div class="state" *ngIf="loading">Loading your events...</div>
+
+  <div class="state" *ngIf="!loading && !loggedIn">
+    Please <a routerLink="/signpage">login</a> to see your events.
+  </div>
+
+  <div class="state error" *ngIf="!loading && errorMessage">{{ errorMessage }}</div>
+
+  <div class="state" *ngIf="!loading && loggedIn && !errorMessage && items.length === 0">
+    You haven't booked any events yet.
+    <a routerLink="/events">Browse events</a>
+  </div>
+
+  <!-- Reminders -->
+  <section class="notice reminder" *ngIf="reminders.length > 0">
+    <h3>🔔 Upcoming reminders</h3>
+    <ul>
+      <li *ngFor="let r of reminders">
+        <strong>{{ r.event.name }}</strong> {{ reminderText(r) }}
+        ({{ r.event.date.toDate() | date:'MMM d' }}<span *ngIf="r.event.time"> · {{ r.event.time }}</span>)
+        — {{ r.event.location }}
+        <em class="emailed" *ngIf="emailedEvents.has(r.event.id)">📧 reminder emailed to {{ userEmail }}</em>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Updates -->
+  <section class="notice update" *ngIf="updates.length > 0">
+    <h3>📢 Event updates</h3>
+    <ul>
+      <li *ngFor="let u of updates">
+        <strong>{{ u.event.name }}</strong>
+        <span *ngIf="u.isCancelled"> has been cancelled.</span>
+        <span *ngIf="!u.isCancelled && u.wasUpdated">
+          was updated by the organizer on {{ u.event.updatedAt!.toDate() | date:'MMM d, y' }}.
+          Please check the details.
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Filter -->
+  <div class="filters" *ngIf="items.length > 0">
+    <button [class.active]="filter === 'all'" (click)="filter = 'all'">All</button>
+    <button [class.active]="filter === 'upcoming'" (click)="filter = 'upcoming'">Upcoming</button>
+    <button [class.active]="filter === 'past'" (click)="filter = 'past'">Past</button>
+  </div>
+
+  <div class="state" *ngIf="items.length > 0 && filteredItems.length === 0">
+    No events in this list.
+  </div>
+
+  <div class="event-card" *ngFor="let item of filteredItems">
+
+    <img *ngIf="item.event.imageUrl" [src]="item.event.imageUrl" [alt]="item.event.name" />
+    <div class="img-placeholder" *ngIf="!item.event.imageUrl">E</div>
+
+    <div class="event-body">
+
+      <div class="title-row">
+        <h2>{{ item.event.name }}</h2>
+        <span class="status" [class.completed]="item.isPast" [class.cancelled]="item.isCancelled">
+          {{ item.isCancelled ? 'Cancelled' : (item.isPast ? 'Past' : 'Upcoming') }}
+        </span>
+      </div>
+
+      <p class="meta">
+        📅 {{ item.event.date.toDate() | date:'MMM d, y' }}
+        <span *ngIf="item.event.time"> · 🕒 {{ item.event.time }}</span>
+        · 📍 {{ item.event.location }}
+      </p>
+
+      <p class="meta">
+        🎟️ {{ item.tickets }} ticket(s) · {{ item.totalPaid }} EGP
+      </p>
+
+      <div class="actions">
+        <button class="ticket-btn" (click)="openTicket(item)">🎫 View ticket</button>
+        <a class="details-btn" [routerLink]="['/events', item.event.id]">Event details</a>
+      </div>
+
+      <!-- Reviews of all attendees -->
+      <button class="all-reviews-btn" (click)="toggleReviews(item.event.id)">
+        💬 {{ expandedReviews[item.event.id] ? 'Hide' : 'View' }} attendees' reviews
+      </button>
+
+      <div class="all-reviews" *ngIf="expandedReviews[item.event.id]">
+        <p class="hint" *ngIf="!eventReviews[item.event.id]">Loading reviews...</p>
+        <p class="hint" *ngIf="eventReviews[item.event.id]?.length === 0">No reviews for this event yet.</p>
+
+        <div class="avg" *ngIf="eventReviews[item.event.id]?.length">
+          ★ {{ averageOf(eventReviews[item.event.id]) | number:'1.1-1' }}
+          · {{ eventReviews[item.event.id].length }} review(s)
+        </div>
+
+        <div class="review-row" *ngFor="let r of eventReviews[item.event.id]">
+          <div class="review-row-top">
+            <strong>{{ r.attendeeName }}</strong>
+            <span class="stars small">
+              <span *ngFor="let s of [1,2,3,4,5]" [class.on]="s <= r.rating">★</span>
+            </span>
+          </div>
+          <p *ngIf="r.comment">{{ r.comment }}</p>
+          <p class="suggestion" *ngIf="r.suggestions"><strong>Suggestion:</strong> {{ r.suggestions }}</p>
+        </div>
+      </div>
+
+      <!-- Existing review -->
+      <div class="review-box" *ngIf="item.review as review">
+        <strong>Your review</strong>
+        <div class="stars">
+          <span *ngFor="let s of [1,2,3,4,5]" [class.on]="s <= review.rating">★</span>
+        </div>
+        <p *ngIf="review.comment">{{ review.comment }}</p>
+        <p *ngIf="review.suggestions" class="suggestion">
+          <strong>Suggestion:</strong> {{ review.suggestions }}
+        </p>
+      </div>
+
+      <!-- Review action -->
+      <ng-container *ngIf="!item.review">
+
+        <p class="hint" *ngIf="!item.isPast">
+          You can review this event after it takes place.
+        </p>
+
+        <button
+          class="review-btn"
+          *ngIf="item.isPast && reviewingEventId !== item.event.id"
+          (click)="openReviewForm(item.event.id)">
+          Write a review
+        </button>
+
+        <div class="review-form" *ngIf="reviewingEventId === item.event.id">
+          <label>Overall experience</label>
+          <div class="stars pick">
+            <span
+              *ngFor="let s of [1,2,3,4,5]"
+              [class.on]="s <= rating"
+              (click)="rating = s">★</span>
+          </div>
+
+          <label>Your feedback</label>
+          <textarea
+            rows="3"
+            maxlength="500"
+            placeholder="Tell us about your experience (optional)"
+            [(ngModel)]="comment"></textarea>
+
+          <label>Suggestions for improvement</label>
+          <textarea
+            rows="2"
+            maxlength="500"
+            placeholder="What could be better? (optional)"
+            [(ngModel)]="suggestions"></textarea>
+
+          <p class="form-error" *ngIf="formError">{{ formError }}</p>
+
+          <div class="form-actions">
+            <button class="review-btn" [disabled]="submitting" (click)="submitReview(item)">
+              {{ submitting ? 'Submitting...' : 'Submit review' }}
+            </button>
+            <button class="cancel-btn" [disabled]="submitting" (click)="cancelReview()">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+      </ng-container>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Digital ticket modal -->
+<div class="modal-backdrop" *ngIf="ticketItem" (click)="closeTicket()">
+  <div class="ticket-modal" (click)="$event.stopPropagation()">
+
+    <h2>{{ ticketItem.event.name }}</h2>
+    <p>
+      📅 {{ ticketItem.event.date.toDate() | date:'EEEE, MMM d, y' }}
+      <span *ngIf="ticketItem.event.time"> · 🕒 {{ ticketItem.event.time }}</span>
+    </p>
+    <p>📍 {{ ticketItem.event.location }}</p>
+
+    <div class="ticket-row" *ngFor="let b of ticketItem.bookings">
+      <div>
+        <span class="code-label">Ticket code</span>
+        <div class="code">{{ b.id }}</div>
+      </div>
+      <div class="ticket-info">
+        {{ b.ticketType }} × {{ b.quantity }}<br />
+        {{ b.totalPrice }} EGP
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="review-btn" (click)="printTicket()">Print / Save PDF</button>
+      <button class="cancel-btn" (click)="closeTicket()">Close</button>
+    </div>
+  </div>
+</div>

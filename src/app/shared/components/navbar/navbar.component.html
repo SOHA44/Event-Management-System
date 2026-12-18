@@ -25,6 +25,9 @@
         <li class="nav-item">
           <a class="nav-link" routerLink="/contact" routerLinkActive="active">Contact</a>
         </li>
+        <li class="nav-item" *ngIf="isAttendee">
+           <a class="nav-link" routerLink="/my-events" routerLinkActive="active">My Events</a>
+        </li>
       </ul>
 
         <!-- Guest User -->
@@ -52,6 +55,9 @@
             <i class="bi bi-person-circle"></i>
             My Profile
           </a>
+
+          <a *ngIf="isAttendee" routerLink="/my-events" class="dropdown-item" (click)="toggleAccountMenu()">
+            <i class="bi bi-ticket-perforated"></i> My Events</a>
 
           <button
             type="button"

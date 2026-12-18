@@ -298,7 +298,7 @@ nav {
 }
 
 table {
-  min-width: 1100px;
+  min-width: 1200px;
 }
 
 /* TABLE */
@@ -460,3 +460,29 @@ td {
   }
 
 }
+
+/* REVIEWS */
+.section-header h2 {
+  color: #7559d9;
+  font-style:bold;
+}
+.reviews-section { margin-top: 25px; }
+.review-item { border-top: 1px solid #eee; padding: 14px 0; }
+.review-top { display: flex; justify-content: space-between; align-items: center; }
+.review-stars { color: #ccc; letter-spacing: 2px; }
+.review-stars .on { color: #f5a623; }
+.review-event { color: #888; font-size: 13px; margin: 2px 0 6px; }
+.review-item p { margin: 0; color: #444; }
+
+.review-suggestion { margin-top: 6px !important; background: #fff8e6; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+
+/* REVIEWS PER EVENT */
+.event-reviews { border: 1px solid #eee; border-radius: 12px; margin-top: 12px; overflow: hidden; }
+.event-reviews-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; cursor: pointer; background: #faf9ff;
+}
+.event-reviews-meta { color: #888; font-size: 13px; margin-left: 10px; }
+.event-reviews-body { padding: 4px 16px 10px; }
+.review-empty { color: #999; margin: 10px 0; }
+.toggle { color: #7559d9; }

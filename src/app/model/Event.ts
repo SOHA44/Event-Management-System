@@ -22,7 +22,8 @@ export class Event {
         public ticketType: TicketType[],
         public status: string,
         public ticketsSold: number,
-        public totalRevenue: number
+        public totalRevenue: number,
+        public updatedAt?: Timestamp
     ) { }
 }
 
