@@ -58,7 +58,7 @@
         <button
           type="button"
           class="chip small"
-          *ngFor="let event of categoryEvents"
+          *ngFor="let event of categoryEvents; trackBy: trackByEvent"
           [ngClass]="{ active: selectedEventId === event.id }"
           (click)="selectEvent(event)"
         >
@@ -74,7 +74,7 @@
         <p class="empty" *ngIf="messages.length === 0">No messages yet. Start the conversation!</p>
 
         <ul class="messages">
-          <li class="thread" *ngFor="let thread of threads">
+          <li class="thread" *ngFor="let thread of threads; trackBy: trackByThread">
             <div class="message">
               <span class="avatar">{{ thread.message.userName.charAt(0) | uppercase }}</span>
               <div class="bubble">
@@ -95,7 +95,7 @@
             </div>
 
             <ul class="replies" *ngIf="thread.replies.length > 0">
-              <li class="message" *ngFor="let reply of thread.replies">
+              <li class="message" *ngFor="let reply of thread.replies; trackBy: trackByMessage">
                 <span class="avatar small">{{ reply.userName.charAt(0) | uppercase }}</span>
                 <div class="bubble">
                   <p class="meta">
@@ -184,7 +184,7 @@
       <p class="empty" *ngIf="filteredPeople.length === 0">No one found.</p>
 
       <div class="people">
-        <div class="card person" *ngFor="let person of filteredPeople">
+        <div class="card person" *ngFor="let person of filteredPeople; trackBy: trackByPerson">
           <div class="person-top">
             <img
               class="avatar-img"

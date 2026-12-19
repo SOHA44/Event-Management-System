@@ -277,4 +277,22 @@ export class CommunityComponent implements OnInit, OnDestroy {
       this.connectionService.disconnect(connection.id!).subscribe();
     }
   }
+
+    // ######################## trackBy ##########################
+
+  trackByThread(index: number, thread: Thread): string | undefined {
+    return thread.message.id;
+  }
+
+  trackByMessage(index: number, message: Message): string | undefined {
+    return message.id;
+  }
+
+  trackByEvent(index: number, event: Event): string {
+    return event.id;
+  }
+
+  trackByPerson(index: number, person: User): string {
+    return person.uid;
+  }
 }
