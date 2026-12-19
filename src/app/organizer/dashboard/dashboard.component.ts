@@ -26,7 +26,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   loading = true;
   errorMessage = '';
-
+// reviews 
   reviews: Review[] = [];
   expandedReviewEvents: Record<string, boolean> = {};
   averageRating = 0;
@@ -88,43 +88,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       });
   }
-
-  // Load attendee reviews for this organizer's events
-  loadReviews(): void {
-    this.reviewsSubscription?.unsubscribe();
-
-    const ids = this.events.map((e) => e.id);
-
-    this.reviewsSubscription = this.reviewService
-      .getReviewsByEvents(ids)
-      .subscribe({
-        next: (reviews) => {
-          this.reviews = reviews;
-          this.averageRating = reviews.length
-            ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-            : 0;
-        },
-        error: (error) => console.error('Error loading reviews:', error),
-      });
-  }
-
-  getEventReviews(eventId: string): Review[] {
-    return this.reviews.filter((r) => r.eventId === eventId);
-  }
-
-  toggleEventReviews(eventId: string): void {
-    this.expandedReviewEvents[eventId] = !this.expandedReviewEvents[eventId];
-  }
-
-  // Average rating / count for one event (shown in the events table)
-  getEventRating(eventId: string): { avg: number; count: number } {
-    const list = this.reviews.filter((r) => r.eventId === eventId);
-    const avg = list.length
-      ? list.reduce((sum, r) => sum + r.rating, 0) / list.length
-      : 0;
-    return { avg, count: list.length };
-  }
-
   // Load organizer name from Firebase
   loadOrganizerName(): void {
 
@@ -232,6 +195,43 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     return 'Upcoming';
   }
+  // Load attendee reviews for this organizer's events
+  loadReviews(): void {
+    this.reviewsSubscription?.unsubscribe();
+
+    const ids = this.events.map((e) => e.id);
+
+    this.reviewsSubscription = this.reviewService
+      .getReviewsByEvents(ids)
+      .subscribe({
+        next: (reviews) => {
+          this.reviews = reviews;
+          this.averageRating = reviews.length
+            ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+            : 0;
+        },
+        error: (error) => console.error('Error loading reviews:', error),
+      });
+  }
+// event reviews for a specific event
+  getEventReviews(eventId: string): Review[] {
+    return this.reviews.filter((r) => r.eventId === eventId);
+  }
+
+  toggleEventReviews(eventId: string): void {
+    this.expandedReviewEvents[eventId] = !this.expandedReviewEvents[eventId];
+  }
+
+  // Average rating / count for one event (shown in the events table)
+  getEventRating(eventId: string): { avg: number; count: number } {
+    const list = this.reviews.filter((r) => r.eventId === eventId);
+    const avg = list.length
+      ? list.reduce((sum, r) => sum + r.rating, 0) / list.length
+      : 0;
+    return { avg, count: list.length };
+  }
+
+
 
   // Saves "Past" in Firestore for events whose date has passed
   private syncPastEvents(): void {
