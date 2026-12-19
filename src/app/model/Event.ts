@@ -6,9 +6,6 @@ export interface TicketType {
     availableQuantity: number;
 }
 
-
-
-
 export interface Event {
     id: string,
     organizerId: string,

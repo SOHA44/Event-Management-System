@@ -7,24 +7,40 @@
 
   <div class="form-card">
 
-    <p *ngIf="loading">Loading event...</p>
+    <!-- Loading -->
+
+    <p *ngIf="loading">
+      Loading event...
+    </p>
+
+
+    <!-- Load Error -->
 
     <div *ngIf="loadError" role="alert">
 
       <p>{{ loadError }}</p>
 
-      <button type="button" (click)="goToDashboard()">
+      <button
+        type="button"
+        (click)="goToDashboard()">
+
         Back to dashboard
+
       </button>
 
     </div>
 
+
+    <!-- Edit Form -->
+
     <form
       *ngIf="!loading && !loadError"
-      (ngSubmit)="saveChanges()"
-      #eventForm="ngForm">
+      [formGroup]="eventForm"
+      (ngSubmit)="saveChanges()">
+
 
       <h3>Basic Information</h3>
+
 
       <div class="form-group">
 
@@ -32,26 +48,24 @@
 
         <input
           type="text"
-          name="title"
-          [(ngModel)]="event.name"
-          placeholder="Enter event title"
-          required>
+          formControlName="name"
+          placeholder="Enter event title">
 
       </div>
+
 
       <div class="form-group">
 
         <label>Description</label>
 
         <textarea
-          name="description"
-          [(ngModel)]="event.description"
+          formControlName="description"
           placeholder="Describe your event"
-          rows="4"
-          required>
+          rows="4">
         </textarea>
 
       </div>
+
 
       <div class="form-group">
 
@@ -59,11 +73,11 @@
 
         <input
           type="url"
-          name="imageUrl"
-          [(ngModel)]="event.imageUrl"
+          formControlName="imageUrl"
           placeholder="https://example.com/event-image.jpg">
 
       </div>
+
 
       <div class="form-row">
 
@@ -71,26 +85,34 @@
 
           <label>Category</label>
 
-          <select
-            name="category"
-            [(ngModel)]="event.category"
-            required>
+          <select formControlName="category">
 
             <option value="" disabled>Select category</option>
+
             <option value="Technology">Technology</option>
+
             <option value="Music">Music</option>
+
             <option value="Business">Business</option>
+
             <option value="Sports">Sports</option>
+
             <option value="Education">Education</option>
+
             <option value="Art">Art</option>
+
             <option value="Health & Wellness">Health & Wellness</option>
+
             <option value="Food & Drink">Food & Drink</option>
+
             <option value="Fashion">Fashion</option>
+
             <option value="Travel">Travel</option>
 
           </select>
 
         </div>
+
 
         <div class="form-group">
 
@@ -98,16 +120,16 @@
 
           <input
             type="text"
-            name="location"
-            [(ngModel)]="event.location"
-            placeholder="Event location"
-            required>
+            formControlName="location"
+            placeholder="Event location">
 
         </div>
 
       </div>
 
+
       <h3>Event Schedule</h3>
+
 
       <div class="form-row">
 
@@ -117,11 +139,10 @@
 
           <input
             type="date"
-            name="date"
-            [(ngModel)]="eventDateInput"
-            required>
+            formControlName="date">
 
         </div>
+
 
         <div class="form-group">
 
@@ -129,102 +150,107 @@
 
           <input
             type="time"
-            name="time"
-            [(ngModel)]="event.time"
-            required>
+            formControlName="time">
 
         </div>
 
       </div>
 
+
       <!-- Ticket Information -->
 
       <h3>Ticket Information</h3>
 
-    
-<div class="ticket-section">
 
-  <div
-    class="ticket-card"
-    *ngFor="let ticket of ticketTypes; let i = index">
+      <div class="ticket-section" formArrayName="ticketTypes">
 
-    <div class="ticket-header">
+        <div
+          class="ticket-card"
+          *ngFor="let ticket of ticketTypes.controls; let i = index"
+          [formGroupName]="i">
 
-      <h4>Ticket {{ i + 1 }}</h4>
 
-      <button
-        type="button"
-        class="remove-ticket"
-        *ngIf="ticketTypes.length > 1"
-        (click)="removeTicketType(i)">
+          <div class="ticket-header">
 
-        Remove
+            <h4>Ticket {{ i + 1 }}</h4>
 
-      </button>
 
-    </div>
+            <button
+              type="button"
+              class="remove-ticket"
+              *ngIf="ticketTypes.length > 1"
+              (click)="removeTicketType(i)">
 
-    <div class="form-row">
+              Remove
 
-      <div class="form-group">
+            </button>
 
-        <label>Ticket Name</label>
+          </div>
 
-        <input
-          type="text"
-          [(ngModel)]="ticket.name"
-          name="ticketName{{i}}"
-          placeholder="e.g. VIP"
-          required>
+
+          <div class="form-row">
+
+
+            <div class="form-group">
+
+              <label>Ticket Name</label>
+
+              <input
+                type="text"
+                formControlName="name"
+                placeholder="e.g. VIP">
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>Ticket Price (EGP)</label>
+
+              <input
+                type="number"
+                formControlName="price"
+                min="0"
+                placeholder="Enter price">
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>Available Quantity</label>
+
+              <input
+                type="number"
+                formControlName="availableQuantity"
+                min="0"
+                step="1"
+                placeholder="Enter available quantity">
+
+            </div>
+
+
+          </div>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="add-ticket"
+          (click)="addTicketType()">
+
+          + Add Another Ticket Type
+
+        </button>
 
       </div>
 
-      <div class="form-group">
 
-        <label>Ticket Price (EGP)</label>
-
-        <input
-          type="number"
-          [(ngModel)]="ticket.price"
-          name="ticketPrice{{i}}"
-          min="0"
-          placeholder="Enter price"
-          required>
-
-      </div>
-
-      <div class="form-group">
-
-        <label>Available Quantity</label>
-
-        <input
-          type="number"
-          [(ngModel)]="ticket.availableQuantity"
-          name="ticketQuantity{{i}}"
-          min="0"
-          step="1"
-          placeholder="Enter available quantity"
-          required>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <button
-    type="button"
-    class="add-ticket"
-    (click)="addTicketType()">
-
-    + Add Another Ticket Type
-
-  </button>
-
-</div>
-
+      <!-- Form Actions -->
 
       <div class="form-actions">
+
 
         <button
           type="button"
@@ -235,6 +261,7 @@
 
         </button>
 
+
         <button
           type="submit"
           [disabled]="eventForm.invalid || saving">
@@ -243,15 +270,33 @@
 
         </button>
 
+
       </div>
 
-      <p *ngIf="eventForm.invalid" class="form-error" role="status">
+
+      <!-- Validation Error -->
+
+      <p
+        *ngIf="eventForm.invalid"
+        class="form-error"
+        role="status">
+
         Complete all required fields before saving.
+
       </p>
 
-      <p *ngIf="saveError" class="form-error" role="alert">
+
+      <!-- Save Error -->
+
+      <p
+        *ngIf="saveError"
+        class="form-error"
+        role="alert">
+
         {{ saveError }}
+
       </p>
+
 
     </form>
 
