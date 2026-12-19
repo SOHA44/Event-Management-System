@@ -1,15 +1,13 @@
-import {
-  Injectable,
-  EnvironmentInjector,
-  runInInjectionContext
-} from '@angular/core';
+import { Injectable } from '@angular/core';
 
 import {
   Firestore,
   collection,
   collectionData,
+  addDoc,
   doc,
-  runTransaction,
+  getDoc,
+  updateDoc,
   query,
   where,
   Timestamp
@@ -19,16 +17,13 @@ import { Observable } from 'rxjs';
 import { Ticket } from '../../Interface/ticket';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class TicketService {
 
-  constructor(
-    private firestore: Firestore,
-    private injector: EnvironmentInjector
-  ) {}
+  constructor(private firestore: Firestore) {}
 
-  createBooking(
+  async createBooking(
     eventId: string,
     attendeeId: string,
     attendeeName: string,
@@ -37,168 +32,117 @@ export class TicketService {
   ): Promise<string> {
 
     // Validate booking information
-    if (
-      !eventId ||
-      !attendeeId ||
-      !attendeeName.trim() 
-      ||
-      !selectedTicketType
-    ) {
-      return Promise.reject(
-        new Error('Missing booking information.')
-      );
+    if (!eventId || !attendeeId || !attendeeName.trim() || !selectedTicketType) {
+      throw new Error('Missing booking information.');
     }
 
-    // Validate quantity
     if (!Number.isInteger(quantity) || quantity <= 0) {
-      return Promise.reject(
-        new Error('Invalid ticket quantity.')
-      );
+      throw new Error('Invalid ticket quantity.');
     }
 
-    return runInInjectionContext(this.injector, () => {
+    // Get event document
+    const eventRef = doc(this.firestore, 'Events', eventId);
+    const eventSnapshot = await getDoc(eventRef);
 
-      const eventRef = doc(this.firestore, 'Events', eventId);
+    if (!eventSnapshot.exists()) {
+      throw new Error('Event not found.');
+    }
 
-      const bookingsCollection = collection(
-        this.firestore,
-        'Bookings'
-      );
+    const eventData = eventSnapshot.data();
 
-      const bookingRef = doc(bookingsCollection);
+    // Check available tickets
+    const availableTickets = eventData['availableTickets'];
 
-      return runTransaction(this.firestore, async (transaction) => {
+    if (availableTickets < quantity) {
+      throw new Error('Not enough tickets available.');
+    }
 
-        //  Get event information
-        const eventSnapshot = await transaction.get(eventRef);
+    // Find selected ticket type
+    const ticketTypes = eventData['ticketType'] || [];
 
-        if (!eventSnapshot.exists()) {
-          throw new Error('Event not found.');
-        }
+    const selectedTicket = ticketTypes.find(
+      (ticket: any) => ticket.name === selectedTicketType
+    );
 
-        const eventData = eventSnapshot.data();
+    if (!selectedTicket) {
+      throw new Error('Selected ticket type not found.');
+    }
 
-       
-// Check total available tickets
-const availableTickets = eventData['availableTickets'];
+    // Check ticket type quantity
+    const selectedQuantity = Number(selectedTicket.availableQuantity);
 
-if (
-  typeof availableTickets !== 'number' ||
-  availableTickets < quantity
-) {
-  throw new Error('Not enough tickets available.');
-}
+    if (selectedQuantity < quantity) {
+      throw new Error('Not enough tickets available for this type.');
+    }
 
-// Find selected ticket type
-const ticketTypes = eventData['ticketType'] || [];
+    // Get ticket price
+    const price = Number(selectedTicket.price);
 
-const selectedTicketIndex = ticketTypes.findIndex(
-  (ticket: any) => ticket.name === selectedTicketType
-);
+    if (!Number.isFinite(price) || price < 0) {
+      throw new Error('Invalid ticket price.');
+    }
 
-if (selectedTicketIndex === -1) {
-  throw new Error('Selected ticket type not found.');
-}
+    // Calculate total price
+    const totalPrice = price * quantity;
 
-const selectedTicket = ticketTypes[selectedTicketIndex];
+    // Create booking object
+    const booking: Ticket = {
+      eventId,
+      attendeeId,
+      attendeeName,
+      eventName: eventData['name'],
+      ticketType: selectedTicketType,
+      quantity,
+      price,
+      totalPrice,
+      bookingDate: Timestamp.now(),
+      status: 'confirmed'
+    };
 
-// Check quantity available for selected ticket type
-const selectedAvailableQuantity = Number(
-  selectedTicket.availableQuantity
-);
+    // Save booking using addDoc
+    const bookingRef = await addDoc(
+      collection(this.firestore, 'Bookings'),
+      booking
+    );
 
-if (
-  !Number.isInteger(selectedAvailableQuantity) ||
-  selectedAvailableQuantity < quantity
-) {
-  throw new Error('Not enough tickets available for this ticket type.');
-}
+    // Update selected ticket quantity
+    const updatedTicketTypes = ticketTypes.map((ticket: any) =>
+      ticket.name === selectedTicketType
+        ? {
+            ...ticket,
+            availableQuantity: selectedQuantity - quantity
+          }
+        : ticket
+    );
 
-// Get selected ticket price
-const price = Number(selectedTicket.price);
-
-if (!Number.isFinite(price) || price < 0) {
-  throw new Error('Invalid ticket price.');
-}
-
-// Calculate total price
-const totalPrice = price * quantity;
-
-// Update selected ticket type quantity only
-const updatedTicketTypes = ticketTypes.map(
-  (ticket: any, index: number) =>
-    index === selectedTicketIndex
-      ? {
-          ...ticket,
-          availableQuantity: selectedAvailableQuantity - quantity
-        }
-      : ticket
-);
-
-
-        //  Create booking
-        const booking: Ticket = {
-          eventId: eventId,
-          attendeeId: attendeeId,
-          attendeeName: attendeeName,
-          eventName: eventData['name'],
-          ticketType: selectedTicketType,
-          quantity: quantity,
-          price: price,
-          totalPrice: totalPrice,
-          bookingDate: Timestamp.now(),
-          status: 'confirmed'
-        };
-
-        //  Get current statistics
-        const currentTicketsSold =
-          Number(eventData['ticketsSold']) || 0;
-
-        const currentRevenue =
-          Number(eventData['totalRevenue']) || 0;
-
-        //  Save booking
-        transaction.set(bookingRef, booking);
-
-        //  Update event statistics
-       transaction.update(eventRef, {
-
-  ticketType: updatedTicketTypes,
-
-  availableTickets: availableTickets - quantity,
-
-  ticketsSold: currentTicketsSold + quantity,
-
-  totalRevenue: currentRevenue + totalPrice
-
-});
-
-        return bookingRef.id;
-
-      });
-
+    // Update event statistics
+    await updateDoc(eventRef, {
+      ticketType: updatedTicketTypes,
+      availableTickets: availableTickets - quantity,
+      ticketsSold: (Number(eventData['ticketsSold']) || 0) + quantity,
+      totalRevenue: (Number(eventData['totalRevenue']) || 0) + totalPrice
     });
+
+    return bookingRef.id;
   }
 
+
+  // Get all bookings for a specific attendee
   getBookingsByAttendee(attendeeId: string): Observable<Ticket[]> {
 
-    return runInInjectionContext(this.injector, () => {
+    const bookingsCollection = collection(
+      this.firestore,
+      'Bookings'
+    );
 
-      const bookingsCollection = collection(
-        this.firestore,
-        'Bookings'
-      );
+    const attendeeQuery = query(
+      bookingsCollection,
+      where('attendeeId', '==', attendeeId)
+    );
 
-      const attendeeQuery = query(
-        bookingsCollection,
-        where('attendeeId', '==', attendeeId)
-      );
-
-      return collectionData(attendeeQuery, {
-        idField: 'id'
-      }) as Observable<Ticket[]>;
-
-    });
+    return collectionData(attendeeQuery, {
+      idField: 'id'
+    }) as Observable<Ticket[]>;
   }
 
 }

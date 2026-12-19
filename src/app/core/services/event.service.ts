@@ -22,7 +22,7 @@ export class EventService {
     private injector: EnvironmentInjector
   ) { }
 
-  // CREATE EVENT
+
   createEvent(event: Event): Observable<string> {
     return this.inInjectionContext(() => {
       const eventsCollection = collection(this.firestore, 'Events');
@@ -44,7 +44,7 @@ export class EventService {
       );
     });
   }
-// GET ALL EVENTS
+
   getEvents(): Observable<Event[]> {
     return this.inInjectionContext(() => {
       const eventsCollection = collection(this.firestore, 'Events');
@@ -52,7 +52,6 @@ export class EventService {
     });
   }
 
-  // get specific event by ID
   getEvent(id: string): Observable<Event | undefined> {
     return this.inInjectionContext(() => {
       const eventDocument = doc(this.firestore, 'Events', id);
@@ -60,7 +59,7 @@ export class EventService {
     });
   }
 
-    // UPDATE EVENT
+
   updateEvent(id: string, event: Event): Promise<void> {
     return this.inInjectionContext(() => {
       const eventDocument = doc(this.firestore, 'Events', id);
@@ -82,7 +81,7 @@ export class EventService {
     });
   }
 
-  // Changes only the status (does not touch updatedAt)
+
 updateEventStatus(id: string, status: string): Promise<void> {
   return this.inInjectionContext(() => {
     const eventDocument = doc(this.firestore, 'Events', id);
@@ -90,7 +89,7 @@ updateEventStatus(id: string, status: string): Promise<void> {
   });
 }
 
-  // DELETE EVENT
+
   deleteEvent(id: string) {
     return this.inInjectionContext(() => {
       const eventDocument = doc(this.firestore, 'Events', id);

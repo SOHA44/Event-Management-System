@@ -60,7 +60,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // who is logged in
+    
     this.authSubscription = this.authService.currentUser$.subscribe((firebaseUser) => {
       if (!firebaseUser) {
         this.currentUser = null;
@@ -75,7 +75,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
       });
     });
 
-    // the target audience follows the selected category
+  
     this.recipientsSubscription = this.campaignForm
       .get('category')!
       .valueChanges.pipe(
@@ -107,7 +107,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
       
       this.myEvents = value.filter((e) => e.organizerId === uid);
 
-      // event categories are added to the list too
+
       const eventCategories = this.myEvents.map((e) => e.category);
       this.categoryOptions = [...new Set([...categories, ...eventCategories])];
     });
@@ -148,7 +148,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
     }));
   }
 
-  // choosing an event fills its category
+
   onEventSelected(eventId: string) {
     const selectedEvent = this.myEvents.find((e) => e.id === eventId);
 
@@ -166,7 +166,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // keep a copy, the live list can change while we are sending
+
     const allRecipients = [...this.recipients];
     const targets = allRecipients.filter((r) => this.hasValidEmail(r));
 
@@ -185,7 +185,7 @@ export class CampaignsComponent implements OnInit, OnDestroy {
     this.sending = true;
     let sentCount = 0;
 
-    // one email per user, one after the other
+    // one email per user
     for (let i = 0; i < targets.length; i++) {
       this.sendProgress = 'Sending ' + (i + 1) + ' of ' + targets.length + '...';
 

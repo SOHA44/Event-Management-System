@@ -17,7 +17,7 @@ import { User } from '../../model/User';
 export class CampaignService {
   constructor(private firestore: Firestore, private injector: EnvironmentInjector) {}
 
-  // campaigns of one organizer
+
   getCampaignsByOrganizer(organizerId: string): Observable<Campaign[]> {
     return runInInjectionContext(this.injector, () => {
       const campaignsCollection = collection(this.firestore, 'Campaigns');
@@ -26,7 +26,7 @@ export class CampaignService {
     });
   }
 
-  // attendees who picked this category as an interest
+
   getRecipients(category: string): Observable<User[]> {
     return runInInjectionContext(this.injector, () => {
       const usersCollection = collection(this.firestore, 'Users');

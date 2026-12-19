@@ -141,7 +141,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.resetDiscussion();
   }
 
-  // open the discussion of one event inside the active category
+
   selectEvent(event: Event) {
     this.selectedEventId = event.id || '';
     this.selectedTopic = 'event:' + event.id;
@@ -149,7 +149,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.resetDiscussion();
   }
 
-  // only the events of the chosen category are listed
+ 
   updateCategoryEvents() {
     this.categoryEvents = this.events.filter((e) => e.category === this.activeCategory);
   }
@@ -218,7 +218,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         this.connectedIds = value.map((c) => c.toId);
       });
 
-    // people who connected with me
+
     this.incomingSubscription = this.connectionService
       .getIncomingConnections(this.currentUser.uid)
       .subscribe((value) => {
